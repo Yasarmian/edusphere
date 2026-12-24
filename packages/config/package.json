@@ -1,0 +1,1 @@
+{ "name": "@edusphere/config", "version": "0.1.0", "private": true, "files": ["tsconfig.lib.json", "tailwind-preset.js", "base.css"], "dependencies": { "tailwindcss-animate": "1.0.7" } }

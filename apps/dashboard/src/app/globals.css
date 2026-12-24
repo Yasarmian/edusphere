@@ -1,0 +1,16 @@
+@import '../../../../packages/config/base.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { font-family: 'Inter', system-ui, sans-serif; }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+  @media print { body { background: white; } }
+}
+.recharts-cartesian-axis-tick-value { font-size: 11px; fill: hsl(var(--muted-foreground)); }
+.recharts-tooltip-wrapper .recharts-default-tooltip { border-radius: 8px; border-color: hsl(var(--border)) !important; background: hsl(var(--popover)) !important; }
+
+/* Chart palette: validated categorical order (light / dark steps). */
+:root { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; --series-5: #ee7fac; --series-6: #008a17; --chart-grid: #e6e6e6; }
+.dark { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b; --series-6: #0aac23; --chart-grid: #333333; }

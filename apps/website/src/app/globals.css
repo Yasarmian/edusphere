@@ -1,0 +1,20 @@
+@import '../../../../packages/config/base.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  h1, h2, h3 { font-family: var(--font-heading), Georgia, serif; letter-spacing: -0.01em; }
+  [dir='rtl'] h1, [dir='rtl'] h2, [dir='rtl'] h3 { font-family: 'Noto Nastaliq Urdu', serif; letter-spacing: 0; }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+}
+
+@layer components {
+  .section { @apply py-16 md:py-20; }
+  .section-title { @apply text-3xl font-bold text-[color:var(--brand-primary)] md:text-4xl dark:text-white; }
+  .section-kicker { @apply mb-2 inline-block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--brand-accent)]; }
+  .gold-rule { @apply mt-3 h-1 w-16 rounded-full bg-[color:var(--brand-accent)]; }
+  .card-hover { @apply transition duration-300 hover:-translate-y-1 hover:shadow-xl; }
+  .page-hero { background: linear-gradient(120deg, var(--brand-primary) 0%, color-mix(in srgb, var(--brand-primary) 70%, #000) 100%); }
+}

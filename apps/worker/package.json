@@ -1,0 +1,13 @@
+{
+  "name": "@edusphere/worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Background jobs (message delivery and retries, late fines, scheduled publishing, reminders, backups, retention). Runs the API's compiled modules with EDUSPHERE_WORKER=1 and serves no HTTP. It has no build step of its own: building the API builds it.",
+  "scripts": {
+    "start": "node start.mjs",
+    "dev": "node start.mjs"
+  },
+  "dependencies": {
+    "@edusphere/api": "workspace:*"
+  }
+}

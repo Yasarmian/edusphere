@@ -1,0 +1,38 @@
+/* Shared design tokens (light/dark). Institution colours override --brand-* at runtime. */
+:root {
+  --background: 0 0% 100%; --foreground: 218 60% 12%;
+  --card: 0 0% 100%; --card-foreground: 218 60% 12%;
+  --popover: 0 0% 100%; --popover-foreground: 218 60% 12%;
+  --primary: 214 72% 16%; --primary-foreground: 0 0% 100%;
+  --secondary: 214 32% 95%; --secondary-foreground: 214 72% 16%;
+  --muted: 214 25% 96%; --muted-foreground: 215 16% 42%;
+  --accent: 45 67% 47%; --accent-foreground: 214 72% 12%;
+  --destructive: 0 72% 46%; --destructive-foreground: 0 0% 100%;
+  --success: 152 60% 34%; --success-foreground: 0 0% 100%;
+  --warning: 36 92% 46%; --warning-foreground: 0 0% 100%;
+  --border: 214 24% 89%; --input: 214 24% 86%; --ring: 214 72% 30%;
+  --radius: 0.65rem;
+}
+.dark {
+  --background: 220 35% 7%; --foreground: 210 30% 96%;
+  --card: 220 32% 10%; --card-foreground: 210 30% 96%;
+  --popover: 220 32% 10%; --popover-foreground: 210 30% 96%;
+  --primary: 45 67% 52%; --primary-foreground: 220 40% 10%;
+  --secondary: 220 25% 16%; --secondary-foreground: 210 30% 96%;
+  --muted: 220 25% 15%; --muted-foreground: 215 16% 66%;
+  --accent: 45 67% 47%; --accent-foreground: 220 40% 10%;
+  --destructive: 0 62% 50%; --destructive-foreground: 0 0% 100%;
+  --success: 152 50% 42%; --success-foreground: 0 0% 100%;
+  --warning: 36 92% 50%; --warning-foreground: 0 0% 10%;
+  --border: 220 22% 20%; --input: 220 22% 24%; --ring: 45 67% 52%;
+}
+* { border-color: hsl(var(--border)); }
+body { background: hsl(var(--background)); color: hsl(var(--foreground)); -webkit-font-smoothing: antialiased; }
+[dir='rtl'] body, [lang='ur'] { font-family: 'Noto Nastaliq Urdu', var(--font-body), serif; line-height: 2; }
+.prose-content h1, .prose-content h2 { font-family: var(--font-heading), Georgia, serif; font-weight: 700; margin: 1.2em 0 .5em; font-size: 1.6rem; }
+.prose-content h3 { font-weight: 600; font-size: 1.2rem; margin: 1em 0 .4em; }
+.prose-content p { margin: .7em 0; line-height: 1.8; }
+.prose-content ul { list-style: disc; padding-inline-start: 1.4em; } .prose-content ol { list-style: decimal; padding-inline-start: 1.4em; }
+.prose-content li { margin: .3em 0; } .prose-content a { color: hsl(var(--primary)); text-decoration: underline; }
+.prose-content img { border-radius: .6rem; max-width: 100%; } .prose-content iframe { width: 100%; aspect-ratio: 16/9; border-radius: .6rem; }
+@media print { .no-print { display: none !important; } }

@@ -1,0 +1,62 @@
+{
+  "name": "edusphere",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EduSphere - School and College Management System (Pakistan)",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:reset": "node infrastructure/scripts/migrate.mjs --reset",
+    "db:seed": "pnpm --filter @edusphere/api build && node apps/api/dist/seed/seed.js",
+    "db:studio": "prisma studio",
+    "dev:api": "pnpm --filter @edusphere/api dev",
+    "dev:website": "pnpm --filter @edusphere/website dev",
+    "dev:dashboard": "pnpm --filter @edusphere/dashboard dev",
+    "dev:worker": "pnpm --filter @edusphere/worker dev",
+    "build": "pnpm -r --filter \"./packages/**\" build && pnpm -r --filter \"./apps/**\" build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @edusphere/validation test && pnpm --filter @edusphere/api test",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "backup": "node infrastructure/scripts/backup.mjs create",
+    "db:migrate:offline": "node infrastructure/scripts/migrate.mjs",
+    "db:schema": "node prisma/tools/map-columns.mjs && prisma format",
+    "db:bootstrap": "pnpm --filter @edusphere/api build && node apps/api/dist/seed/seed.js --bootstrap",
+    "backup:list": "node infrastructure/scripts/backup.mjs list",
+    "restore": "node infrastructure/scripts/backup.mjs restore",
+    "postman": "node infrastructure/scripts/postman.mjs",
+    "start:worker": "node apps/worker/start.mjs"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "9.9.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.19.3",
+    "@types/pg": "^8.23.1",
+    "prisma": "6.19.3",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "6.19.3",
+    "@prisma/client": "6.19.3",
+    "argon2": "0.45.3",
+    "dotenv": "^16.6.1",
+    "pg": "^8.23.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "argon2",
+      "esbuild",
+      "sharp",
+      "@nestjs/core",
+      "unrs-resolver"
+    ]
+  }
+}

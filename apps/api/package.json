@@ -1,0 +1,77 @@
+{
+  "name": "@edusphere/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest --runInBand",
+    "test:unit": "jest --runInBand --testPathPattern=unit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.958.0",
+    "@aws-sdk/s3-request-presigner": "3.958.0",
+    "@edusphere/types": "workspace:*",
+    "@edusphere/validation": "workspace:*",
+    "@nestjs/common": "11.2.14",
+    "@nestjs/core": "11.2.14",
+    "@nestjs/jwt": "11.0.2",
+    "@nestjs/platform-express": "11.2.14",
+    "@nestjs/schedule": "6.1.3",
+    "@nestjs/swagger": "11.4.8",
+    "@nestjs/throttler": "6.8.0",
+    "@prisma/adapter-pg": "6.19.3",
+    "@prisma/client": "6.19.3",
+    "argon2": "0.45.3",
+    "bwip-js": "4.8.0",
+    "cookie-parser": "1.4.7",
+    "decimal.js": "10.6.0",
+    "dotenv": "16.6.1",
+    "exceljs": "4.4.0",
+    "express": "5.2.1",
+    "helmet": "8.3.1",
+    "nodemailer": "7.0.11",
+    "otplib": "12.0.1",
+    "pdfkit": "0.17.2",
+    "pg": "8.23.1",
+    "qrcode": "1.5.4",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "sanitize-html": "2.17.0",
+    "web-push": "3.6.7",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "11.0.10",
+    "@nestjs/testing": "11.2.14",
+    "@types/cookie-parser": "1.4.9",
+    "@types/express": "5.0.3",
+    "@types/jest": "29.5.14",
+    "@types/multer": "2.0.0",
+    "@types/node": "22.19.3",
+    "@types/nodemailer": "7.0.4",
+    "@types/pdfkit": "0.17.3",
+    "@types/qrcode": "1.5.5",
+    "@types/sanitize-html": "2.16.0",
+    "@types/supertest": "6.0.3",
+    "@types/web-push": "3.6.4",
+    "jest": "29.7.0",
+    "supertest": "7.1.4",
+    "ts-jest": "29.4.15",
+    "typescript": "5.9.3"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "rootDir": ".",
+    "testMatch": [
+      "<rootDir>/test/**/*.spec.ts"
+    ],
+    "setupFiles": [
+      "<rootDir>/test/setup-env.ts"
+    ],
+    "testTimeout": 60000
+  }
+}

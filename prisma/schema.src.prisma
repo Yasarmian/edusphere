@@ -1,0 +1,4747 @@
+// =====================================================================
+// EduSphere - PostgreSQL schema (Prisma 6)
+// SOURCE FILE: edit this file, then run `node prisma/tools/map-columns.mjs`
+// which writes prisma/schema.prisma with snake_case column mappings.
+// Conventions:
+//   * UUID primary keys, TIMESTAMPTZ timestamps, DATE for date-only values
+//   * NUMERIC(14,2) for money - never floating point
+//   * snake_case table + column names in PostgreSQL
+//   * institutionId / campusId on tenant-scoped data
+//   * created_by / updated_by kept as plain UUIDs (no FK) to avoid relation fan-out
+// =====================================================================
+
+generator client {
+  provider        = "prisma-client-js"
+  engineType      = "client"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------- ENUMS
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum InstitutionType {
+  SCHOOL
+  COLLEGE
+  SCHOOL_AND_COLLEGE
+}
+
+enum SectionGender {
+  COED
+  BOYS
+  GIRLS
+}
+
+enum ProgramLevel {
+  PRE_PRIMARY
+  PRIMARY
+  MIDDLE
+  SECONDARY
+  INTERMEDIATE
+  ADP
+  BS
+  OTHER
+}
+
+enum ExamSystem {
+  ANNUAL
+  SEMESTER
+}
+
+enum TermType {
+  TERM
+  SEMESTER
+}
+
+enum PublishStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum UserStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+  DISABLED
+}
+
+enum StudentStatus {
+  ACTIVE
+  SUSPENDED
+  WITHDRAWN
+  GRADUATED
+  ALUMNI
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  PROMOTED
+  DEMOTED
+  RETAINED
+  TRANSFERRED
+  WITHDRAWN
+  GRADUATED
+}
+
+enum AdmissionStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  TEST_SCHEDULED
+  INTERVIEW_SCHEDULED
+  SHORTLISTED
+  WAITING_LIST
+  APPROVED
+  REJECTED
+  ENROLLED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+  LEAVE
+  HALF_DAY
+  HOLIDAY
+}
+
+enum AttendanceScope {
+  DAILY
+  SUBJECT
+  PERIOD
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum EmployeeType {
+  TEACHING
+  NON_TEACHING
+}
+
+enum EmploymentType {
+  PERMANENT
+  CONTRACT
+  VISITING
+  PART_TIME
+  PROBATION
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  RESIGNED
+  RETIRED
+  TERMINATED
+}
+
+enum AssessmentCategory {
+  MONTHLY_TEST
+  QUIZ
+  ASSIGNMENT
+  MIDTERM
+  FINAL
+  ANNUAL
+  PRACTICAL
+  INTERNAL
+  EXTERNAL
+  PROJECT
+}
+
+enum ExamStatus {
+  DRAFT
+  SCHEDULED
+  ONGOING
+  MARKS_ENTRY
+  VERIFIED
+  APPROVED
+  PUBLISHED
+}
+
+enum MarkStatus {
+  DRAFT
+  SUBMITTED
+  VERIFIED
+}
+
+enum GradingType {
+  PERCENTAGE
+  GPA
+  PASS_FAIL
+}
+
+enum RoundingMode {
+  HALF_UP
+  HALF_EVEN
+  FLOOR
+  CEIL
+}
+
+enum ResultStatus {
+  PASS
+  FAIL
+  SUPPLEMENTARY
+  INCOMPLETE
+}
+
+enum FeeFrequency {
+  ONE_TIME
+  MONTHLY
+  QUARTERLY
+  SEMESTER
+  ANNUAL
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  BANK_CHALLAN
+  CHEQUE
+  EASYPAISA
+  JAZZCASH
+  ONLINE_GATEWAY
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REVERSED
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+enum DiscountCategory {
+  SIBLING
+  STAFF_CHILD
+  MERIT
+  NEED_BASED
+  WAIVER
+  OTHER
+}
+
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  INCOME
+  EXPENSE
+}
+
+enum JournalStatus {
+  POSTED
+  REVERSED
+}
+
+enum PayrollStatus {
+  DRAFT
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+enum SalaryComponentType {
+  ALLOWANCE
+  DEDUCTION
+  BONUS
+  OVERTIME
+}
+
+enum CalcType {
+  FIXED
+  PERCENT_OF_BASIC
+}
+
+enum MediaVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum MenuLocation {
+  HEADER
+  FOOTER
+  TOPBAR
+}
+
+enum GalleryType {
+  PHOTO
+  VIDEO
+}
+
+enum ResourceType {
+  NOTE
+  PDF
+  VIDEO_LINK
+  LINK
+  FILE
+}
+
+enum QuestionType {
+  MCQ
+  TRUE_FALSE
+  SHORT
+  DESCRIPTIVE
+}
+
+enum QuizAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  GRADED
+  EXPIRED
+}
+
+enum CopyStatus {
+  AVAILABLE
+  ISSUED
+  RESERVED
+  LOST
+  DAMAGED
+  WITHDRAWN
+}
+
+enum IssueStatus {
+  ISSUED
+  RETURNED
+  LOST
+}
+
+enum FineStatus {
+  UNPAID
+  PAID
+  WAIVED
+}
+
+enum AllocationStatus {
+  ACTIVE
+  ENDED
+}
+
+enum InventoryTxnType {
+  RECEIVE
+  ISSUE
+  RETURN
+  ADJUST
+  DISPOSE
+  DAMAGE
+}
+
+enum PurchaseStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  ORDERED
+  RECEIVED
+  CANCELLED
+}
+
+enum Channel {
+  EMAIL
+  SMS
+  WHATSAPP
+  IN_APP
+  PUSH
+}
+
+enum MessageStatus {
+  QUEUED
+  SENDING
+  SENT
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+enum ComplaintStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REOPENED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum CertificateStatus {
+  ISSUED
+  REVOKED
+}
+
+enum BackupStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum Weekday {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+  SAT
+  SUN
+}
+
+enum TimetableStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+// ============================================================ INSTITUTION
+model Institution {
+  id          String          @id @default(uuid()) @db.Uuid
+  name        String
+  nameUr      String?
+  shortName   String
+  type        InstitutionType @default(SCHOOL_AND_COLLEGE)
+  email       String?
+  phone       String?
+  address     String?
+  website     String?
+  timezone    String          @default("Asia/Karachi")
+  currency    String          @default("PKR")
+  createdAt   DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(6)
+
+  campuses         Campus[]
+  users            User[]
+  roles            Role[]
+  settings         Setting[]
+  departments      Department[]
+  academicSessions AcademicSession[]
+  programs         Program[]
+  classes          Class[]
+  subjects         Subject[]
+  students         Student[]
+  guardians        Guardian[]
+  employees        Employee[]
+  accounts         ChartOfAccount[]
+  feeTypes         FeeType[]
+  websiteSetting   WebsiteSetting?
+  pages            Page[]
+  mediaFiles       MediaFile[]
+
+  @@map("institutions")
+
+  // back-relations (integrity)
+  idSequenceByInstitutionId IdSequence[] @relation("IdSequence_institutionId")
+  calendarEventByInstitutionId CalendarEvent[] @relation("CalendarEvent_institutionId")
+  admissionCycleByInstitutionId AdmissionCycle[] @relation("AdmissionCycle_institutionId")
+  admissionApplicationByInstitutionId AdmissionApplication[] @relation("AdmissionApplication_institutionId")
+  designationByInstitutionId Designation[] @relation("Designation_institutionId")
+  leaveTypeByInstitutionId LeaveType[] @relation("LeaveType_institutionId")
+  salaryComponentByInstitutionId SalaryComponent[] @relation("SalaryComponent_institutionId")
+  taxSlabByInstitutionId TaxSlab[] @relation("TaxSlab_institutionId")
+  payrollRunByInstitutionId PayrollRun[] @relation("PayrollRun_institutionId")
+  gradingScaleByInstitutionId GradingScale[] @relation("GradingScale_institutionId")
+  examinationByInstitutionId Examination[] @relation("Examination_institutionId")
+  journalEntryByInstitutionId JournalEntry[] @relation("JournalEntry_institutionId")
+  bankAccountByInstitutionId BankAccount[] @relation("BankAccount_institutionId")
+  discountByInstitutionId Discount[] @relation("Discount_institutionId")
+  scholarshipByInstitutionId Scholarship[] @relation("Scholarship_institutionId")
+  invoiceByInstitutionId Invoice[] @relation("Invoice_institutionId")
+  paymentByInstitutionId Payment[] @relation("Payment_institutionId")
+  refundByInstitutionId Refund[] @relation("Refund_institutionId")
+  expenseByInstitutionId Expense[] @relation("Expense_institutionId")
+  otherIncomeByInstitutionId OtherIncome[] @relation("OtherIncome_institutionId")
+  menuByInstitutionId Menu[] @relation("Menu_institutionId")
+  sliderByInstitutionId Slider[] @relation("Slider_institutionId")
+  newsByInstitutionId News[] @relation("News_institutionId")
+  eventByInstitutionId Event[] @relation("Event_institutionId")
+  announcementByInstitutionId Announcement[] @relation("Announcement_institutionId")
+  galleryByInstitutionId Gallery[] @relation("Gallery_institutionId")
+  testimonialByInstitutionId Testimonial[] @relation("Testimonial_institutionId")
+  achievementByInstitutionId Achievement[] @relation("Achievement_institutionId")
+  faqByInstitutionId Faq[] @relation("Faq_institutionId")
+  facilityByInstitutionId Facility[] @relation("Facility_institutionId")
+  downloadByInstitutionId Download[] @relation("Download_institutionId")
+  careerPostByInstitutionId CareerPost[] @relation("CareerPost_institutionId")
+  studentSocietyByInstitutionId StudentSociety[] @relation("StudentSociety_institutionId")
+  contactInquiryByInstitutionId ContactInquiry[] @relation("ContactInquiry_institutionId")
+  newsletterSubscriberByInstitutionId NewsletterSubscriber[] @relation("NewsletterSubscriber_institutionId")
+  seoSettingByInstitutionId SeoSetting[] @relation("SeoSetting_institutionId")
+  translationByInstitutionId Translation[] @relation("Translation_institutionId")
+  authorByInstitutionId Author[] @relation("Author_institutionId")
+  publisherByInstitutionId Publisher[] @relation("Publisher_institutionId")
+  bookCategoryByInstitutionId BookCategory[] @relation("BookCategory_institutionId")
+  bookByInstitutionId Book[] @relation("Book_institutionId")
+  supplierByInstitutionId Supplier[] @relation("Supplier_institutionId")
+  notificationTemplateByInstitutionId NotificationTemplate[] @relation("NotificationTemplate_institutionId")
+  messageBatchByInstitutionId MessageBatch[] @relation("MessageBatch_institutionId")
+  messageByInstitutionId Message[] @relation("Message_institutionId")
+  complaintByInstitutionId Complaint[] @relation("Complaint_institutionId")
+  documentTemplateByInstitutionId DocumentTemplate[] @relation("DocumentTemplate_institutionId")
+  certificateByInstitutionId Certificate[] @relation("Certificate_institutionId")
+}
+
+model Campus {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  code          String
+  name          String
+  nameUr        String?
+  address       String?
+  city          String?
+  phone         String?
+  email         String?
+  latitude      Decimal? @db.Decimal(9, 6)
+  longitude     Decimal? @db.Decimal(9, 6)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  sections    Section[]
+  classrooms  Classroom[]
+  students    Student[]
+  employees   Employee[]
+  enrollments Enrollment[]
+  shifts      Shift[]
+
+  @@unique([institutionId, code])
+  @@map("campuses")
+
+  // back-relations (integrity)
+  settingByCampusId Setting[] @relation("Setting_campusId")
+  departmentByCampusId Department[] @relation("Department_campusId")
+  holidayByCampusId Holiday[] @relation("Holiday_campusId")
+  calendarEventByCampusId CalendarEvent[] @relation("CalendarEvent_campusId")
+  userRoleByCampusId UserRole[] @relation("UserRole_campusId")
+  admissionCycleByCampusId AdmissionCycle[] @relation("AdmissionCycle_campusId")
+  leaveApplicationByCampusId LeaveApplication[] @relation("LeaveApplication_campusId")
+  payrollRunByCampusId PayrollRun[] @relation("PayrollRun_campusId")
+  attendanceSessionByCampusId AttendanceSession[] @relation("AttendanceSession_campusId")
+  examinationByCampusId Examination[] @relation("Examination_campusId")
+  journalEntryByCampusId JournalEntry[] @relation("JournalEntry_campusId")
+  bankAccountByCampusId BankAccount[] @relation("BankAccount_campusId")
+  feeStructureByCampusId FeeStructure[] @relation("FeeStructure_campusId")
+  invoiceByCampusId Invoice[] @relation("Invoice_campusId")
+  paymentByCampusId Payment[] @relation("Payment_campusId")
+  refundByCampusId Refund[] @relation("Refund_campusId")
+  expenseByCampusId Expense[] @relation("Expense_campusId")
+  otherIncomeByCampusId OtherIncome[] @relation("OtherIncome_campusId")
+  eventByCampusId Event[] @relation("Event_campusId")
+  announcementByCampusId Announcement[] @relation("Announcement_campusId")
+  bookCopyByCampusId BookCopy[] @relation("BookCopy_campusId")
+  libraryMemberByCampusId LibraryMember[] @relation("LibraryMember_campusId")
+  vehicleByCampusId Vehicle[] @relation("Vehicle_campusId")
+  driverByCampusId Driver[] @relation("Driver_campusId")
+  routeByCampusId Route[] @relation("Route_campusId")
+  hostelByCampusId Hostel[] @relation("Hostel_campusId")
+  inventoryItemByCampusId InventoryItem[] @relation("InventoryItem_campusId")
+  purchaseRequestByCampusId PurchaseRequest[] @relation("PurchaseRequest_campusId")
+  purchaseOrderByCampusId PurchaseOrder[] @relation("PurchaseOrder_campusId")
+  complaintByCampusId Complaint[] @relation("Complaint_campusId")
+  visitorByCampusId Visitor[] @relation("Visitor_campusId")
+  inquiryByCampusId Inquiry[] @relation("Inquiry_campusId")
+  callLogByCampusId CallLog[] @relation("CallLog_campusId")
+  postalRecordByCampusId PostalRecord[] @relation("PostalRecord_campusId")
+  appointmentByCampusId Appointment[] @relation("Appointment_campusId")
+}
+
+model Setting {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  campusId      String?  @db.Uuid
+  key           String
+  value         Json
+  updatedById   String?  @db.Uuid
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@unique([institutionId, campusId, key])
+  @@map("settings")
+
+  // integrity relations
+  campus Campus? @relation("Setting_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  updatedBy User? @relation("Setting_updatedById", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+/// Atomic sequence generator for registration numbers, challans, receipts...
+model IdSequence {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  scope         String
+  nextValue     Int      @default(1)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  @@unique([institutionId, scope])
+  @@map("id_sequences")
+
+  // integrity relations
+  institution Institution @relation("IdSequence_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Department {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  campusId      String?  @db.Uuid
+  code          String
+  name          String
+  nameUr        String?
+  description   String?
+  headEmployeeId String? @db.Uuid
+  isAcademic    Boolean  @default(true)
+  showOnWebsite Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+  deletedAt     DateTime? @db.Timestamptz(6)
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  employees   Employee[]
+  programs    Program[]
+  subjects    Subject[]
+
+  @@unique([institutionId, code])
+  @@map("departments")
+
+  // integrity relations
+  campus Campus? @relation("Department_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  headEmployee Employee? @relation("Department_headEmployeeId", fields: [headEmployeeId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  complaintByDepartmentId Complaint[] @relation("Complaint_departmentId")
+}
+
+model AcademicSession {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  name          String
+  startDate     DateTime @db.Date
+  endDate       DateTime @db.Date
+  isCurrent     Boolean  @default(false)
+  isAdmissionOpen Boolean @default(false)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  institution Institution  @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  terms       Term[]
+  enrollments Enrollment[]
+  examinations Examination[]
+  holidays    Holiday[]
+
+  @@unique([institutionId, name])
+  @@map("academic_sessions")
+
+  // back-relations (integrity)
+  calendarEventBySessionId CalendarEvent[] @relation("CalendarEvent_sessionId")
+  teacherAssignmentBySessionId TeacherAssignment[] @relation("TeacherAssignment_sessionId")
+  timetableBySessionId Timetable[] @relation("Timetable_sessionId")
+  admissionCycleBySessionId AdmissionCycle[] @relation("AdmissionCycle_sessionId")
+  feeStructureBySessionId FeeStructure[] @relation("FeeStructure_sessionId")
+  invoiceBySessionId Invoice[] @relation("Invoice_sessionId")
+  learningCourseBySessionId LearningCourse[] @relation("LearningCourse_sessionId")
+}
+
+/// Terms (annual system) and semesters (semester system) share this table.
+model Term {
+  id        String   @id @default(uuid()) @db.Uuid
+  sessionId String   @db.Uuid
+  name      String
+  type      TermType @default(TERM)
+  sequence  Int
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  session AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, sequence])
+  @@map("terms")
+
+  // back-relations (integrity)
+  examinationByTermId Examination[] @relation("Examination_termId")
+}
+
+model Shift {
+  id        String   @id @default(uuid()) @db.Uuid
+  campusId  String   @db.Uuid
+  name      String
+  startTime String
+  endTime   String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  campus   Campus    @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  sections Section[]
+  periods  PeriodDefinition[]
+
+  @@unique([campusId, name])
+  @@map("shifts")
+}
+
+model Holiday {
+  id        String   @id @default(uuid()) @db.Uuid
+  sessionId String   @db.Uuid
+  campusId  String?  @db.Uuid
+  name      String
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  session AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([startDate, endDate])
+  @@map("holidays")
+
+  // integrity relations
+  campus Campus? @relation("Holiday_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+}
+
+model CalendarEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  campusId      String?  @db.Uuid
+  sessionId     String?  @db.Uuid
+  title         String
+  titleUr       String?
+  category      String   @default("ACADEMIC")
+  startDate     DateTime @db.Date
+  endDate       DateTime @db.Date
+  isPublic      Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([institutionId, startDate])
+  @@map("calendar_events")
+
+  // integrity relations
+  institution Institution @relation("CalendarEvent_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus? @relation("CalendarEvent_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  session AcademicSession? @relation("CalendarEvent_sessionId", fields: [sessionId], references: [id], onDelete: Restrict)
+}
+
+// ============================================================ AUTH / RBAC
+model User {
+  id               String     @id @default(uuid()) @db.Uuid
+  institutionId    String     @db.Uuid
+  email            String
+  username         String?
+  phone            String?
+  passwordHash     String
+  fullName         String
+  avatarFileId     String?    @db.Uuid
+  status           UserStatus @default(ACTIVE)
+  emailVerifiedAt  DateTime?  @db.Timestamptz(6)
+  twoFactorEnabled Boolean    @default(false)
+  twoFactorSecretEnc String?
+  failedLoginCount Int        @default(0)
+  lockedUntil      DateTime?  @db.Timestamptz(6)
+  lastLoginAt      DateTime?  @db.Timestamptz(6)
+  locale           String     @default("en")
+  mustChangePassword Boolean  @default(false)
+  createdAt        DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime   @updatedAt @db.Timestamptz(6)
+  deletedAt        DateTime?  @db.Timestamptz(6)
+
+  institution   Institution          @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  roles         UserRole[]
+  sessions      Session[]
+  resetTokens   PasswordResetToken[]
+  verifyTokens  EmailVerificationToken[]
+  notifications Notification[]
+  student       Student?
+  guardian      Guardian?
+  employee      Employee?
+
+  @@unique([institutionId, email])
+  @@unique([institutionId, username])
+  @@map("users")
+
+  // integrity relations
+  avatarFile MediaFile? @relation("User_avatarFileId", fields: [avatarFileId], references: [id], onDelete: SetNull)
+
+  // back-relations (integrity)
+  pushSubscriptions PushSubscription[] @relation("PushSubscription_userId")
+  settingByUpdatedById Setting[] @relation("Setting_updatedById")
+  studentByCreatedById Student[] @relation("Student_createdById")
+  studentByUpdatedById Student[] @relation("Student_updatedById")
+  studentMedicalRecordByCreatedById StudentMedicalRecord[] @relation("StudentMedicalRecord_createdById")
+  studentDisciplinaryRecordByCreatedById StudentDisciplinaryRecord[] @relation("StudentDisciplinaryRecord_createdById")
+  studentPromotionByCreatedById StudentPromotion[] @relation("StudentPromotion_createdById")
+  studentTransferByCreatedById StudentTransfer[] @relation("StudentTransfer_createdById")
+  admissionApplicationByDecidedById AdmissionApplication[] @relation("AdmissionApplication_decidedById")
+  admissionStatusHistoryByChangedById AdmissionStatusHistory[] @relation("AdmissionStatusHistory_changedById")
+  meritListByGeneratedById MeritList[] @relation("MeritList_generatedById")
+  performanceEvaluationByEvaluatorId PerformanceEvaluation[] @relation("PerformanceEvaluation_evaluatorId")
+  leaveApplicationByAppliedById LeaveApplication[] @relation("LeaveApplication_appliedById")
+  leaveApplicationByReviewedById LeaveApplication[] @relation("LeaveApplication_reviewedById")
+  salaryStructureByCreatedById SalaryStructure[] @relation("SalaryStructure_createdById")
+  payrollRunByApprovedById PayrollRun[] @relation("PayrollRun_approvedById")
+  payrollRunByCreatedById PayrollRun[] @relation("PayrollRun_createdById")
+  attendanceSessionByTakenById AttendanceSession[] @relation("AttendanceSession_takenById")
+  employeeAttendanceByMarkedById EmployeeAttendance[] @relation("EmployeeAttendance_markedById")
+  attendanceCorrectionByRequestedById AttendanceCorrection[] @relation("AttendanceCorrection_requestedById")
+  attendanceCorrectionByReviewedById AttendanceCorrection[] @relation("AttendanceCorrection_reviewedById")
+  assessmentByCreatedById Assessment[] @relation("Assessment_createdById")
+  markByEnteredById Mark[] @relation("Mark_enteredById")
+  markByVerifiedById Mark[] @relation("Mark_verifiedById")
+  markHistoryByChangedById MarkHistory[] @relation("MarkHistory_changedById")
+  resultPublicationByPublishedById ResultPublication[] @relation("ResultPublication_publishedById")
+  journalEntryByPostedById JournalEntry[] @relation("JournalEntry_postedById")
+  studentDiscountByApprovedById StudentDiscount[] @relation("StudentDiscount_approvedById")
+  invoiceByCreatedById Invoice[] @relation("Invoice_createdById")
+  paymentByReceivedById Payment[] @relation("Payment_receivedById")
+  refundByApprovedById Refund[] @relation("Refund_approvedById")
+  expenseByCreatedById Expense[] @relation("Expense_createdById")
+  otherIncomeByCreatedById OtherIncome[] @relation("OtherIncome_createdById")
+  pageByCreatedById Page[] @relation("Page_createdById")
+  pageByUpdatedById Page[] @relation("Page_updatedById")
+  pageRevisionByCreatedById PageRevision[] @relation("PageRevision_createdById")
+  contentRevisionByCreatedById ContentRevision[] @relation("ContentRevision_createdById")
+  newsByCreatedById News[] @relation("News_createdById")
+  mediaFileByUploadedById MediaFile[] @relation("MediaFile_uploadedById")
+  submissionByGradedById Submission[] @relation("Submission_gradedById")
+  questionBankByOwnerId QuestionBank[] @relation("QuestionBank_ownerId")
+  forumThreadByAuthorId ForumThread[] @relation("ForumThread_authorId")
+  forumPostByAuthorId ForumPost[] @relation("ForumPost_authorId")
+  bookIssueByIssuedById BookIssue[] @relation("BookIssue_issuedById")
+  inventoryTransactionByCreatedById InventoryTransaction[] @relation("InventoryTransaction_createdById")
+  purchaseRequestByRequestedById PurchaseRequest[] @relation("PurchaseRequest_requestedById")
+  purchaseRequestByApprovedById PurchaseRequest[] @relation("PurchaseRequest_approvedById")
+  purchaseOrderByApprovedById PurchaseOrder[] @relation("PurchaseOrder_approvedById")
+  notificationPreferenceByUserId NotificationPreference[] @relation("NotificationPreference_userId")
+  messageBatchByCreatedById MessageBatch[] @relation("MessageBatch_createdById")
+  messageByUserId Message[] @relation("Message_userId")
+  complaintBySubmittedById Complaint[] @relation("Complaint_submittedById")
+  complaintByAssignedToId Complaint[] @relation("Complaint_assignedToId")
+  complaintCommentByAuthorId ComplaintComment[] @relation("ComplaintComment_authorId")
+  visitorByCreatedById Visitor[] @relation("Visitor_createdById")
+  certificateByIssuedById Certificate[] @relation("Certificate_issuedById")
+  backupRecordByCreatedById BackupRecord[] @relation("BackupRecord_createdById")
+}
+
+model Role {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  code          String
+  name          String
+  description   String?
+  isSystem      Boolean  @default(false)
+  /// Data-scope hint used by resource guards: ALL, CAMPUS, OWN_CLASSES, SELF, CHILDREN
+  dataScope     String   @default("CAMPUS")
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  institution Institution      @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  permissions RolePermission[]
+  users       UserRole[]
+
+  @@unique([institutionId, code])
+  @@map("roles")
+}
+
+model Permission {
+  id          String  @id @default(uuid()) @db.Uuid
+  /// e.g. "students:create"
+  code        String  @unique
+  module      String
+  action      String
+  description String?
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String @db.Uuid
+  permissionId String @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+/// campusId = null means the role applies to every campus of the institution.
+model UserRole {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  roleId    String   @db.Uuid
+  campusId  String?  @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId, campusId])
+  @@map("user_roles")
+
+  // integrity relations
+  campus Campus? @relation("UserRole_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+}
+
+model Session {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+  lastSeenAt DateTime  @default(now()) @db.Timestamptz(6)
+  expiresAt  DateTime  @db.Timestamptz(6)
+  revokedAt  DateTime? @db.Timestamptz(6)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// Refresh tokens are stored hashed; each use rotates the token. Reuse of a
+/// rotated token revokes the whole session (token-theft detection).
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  sessionId  String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime  @db.Timestamptz(6)
+  rotatedAt  DateTime? @db.Timestamptz(6)
+  revokedAt  DateTime? @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(6)
+  usedAt    DateTime? @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(6)
+  usedAt    DateTime? @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verification_tokens")
+}
+
+model LoginAttempt {
+  id         String   @id @default(uuid()) @db.Uuid
+  identifier String
+  ipAddress  String?
+  success    Boolean
+  reason     String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([identifier, createdAt])
+  @@map("login_attempts")
+}
+
+model AuditLog {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String?  @db.Uuid
+  campusId      String?  @db.Uuid
+  userId        String?  @db.Uuid
+  action        String
+  module        String
+  recordId      String?
+  oldValues     Json?
+  newValues     Json?
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([institutionId, createdAt])
+  @@index([module, recordId])
+  @@index([userId])
+  @@map("audit_logs")
+}
+
+// ============================================================ ACADEMICS
+model Program {
+  id            String       @id @default(uuid()) @db.Uuid
+  institutionId String       @db.Uuid
+  departmentId  String?      @db.Uuid
+  code          String
+  name          String
+  nameUr        String?
+  level         ProgramLevel
+  examSystem    ExamSystem   @default(ANNUAL)
+  durationYears Decimal      @default(1) @db.Decimal(3, 1)
+  totalSemesters Int?
+  /// Registration number pattern, e.g. "FA{YY}-ICS-{SEQ:3}"
+  regNoFormat   String?
+  description   String?
+  showOnWebsite Boolean      @default(true)
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime     @updatedAt @db.Timestamptz(6)
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  department  Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  classes     Class[]
+  enrollments Enrollment[]
+
+  @@unique([institutionId, code])
+  @@map("programs")
+
+  // back-relations (integrity)
+  admissionCycleByProgramId AdmissionCycle[] @relation("AdmissionCycle_programId")
+  feeStructureByProgramId FeeStructure[] @relation("FeeStructure_programId")
+}
+
+/// A class / grade (e.g. "Grade 5") or a program year/semester (e.g. "ICS Part-I", "BS-CS Semester 1").
+model Class {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  programId     String?  @db.Uuid
+  code          String
+  name          String
+  nameUr        String?
+  sequence      Int
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  institution Institution    @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  program     Program?       @relation(fields: [programId], references: [id], onDelete: Restrict)
+  sections    Section[]
+  curriculum  Curriculum[]
+  enrollments Enrollment[]
+
+  @@unique([institutionId, code])
+  @@index([institutionId, sequence])
+  @@map("classes")
+
+  // back-relations (integrity)
+  admissionCycleByClassId AdmissionCycle[] @relation("AdmissionCycle_classId")
+  examScheduleByClassId ExamSchedule[] @relation("ExamSchedule_classId")
+  feeStructureByClassId FeeStructure[] @relation("FeeStructure_classId")
+}
+
+model Section {
+  id         String        @id @default(uuid()) @db.Uuid
+  campusId   String        @db.Uuid
+  classId    String        @db.Uuid
+  shiftId    String?       @db.Uuid
+  name       String
+  gender     SectionGender @default(COED)
+  capacity   Int           @default(40)
+  roomId     String?       @db.Uuid
+  isActive   Boolean       @default(true)
+  createdAt  DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime      @updatedAt @db.Timestamptz(6)
+
+  campus      Campus       @relation(fields: [campusId], references: [id], onDelete: Restrict)
+  class       Class        @relation(fields: [classId], references: [id], onDelete: Restrict)
+  shift       Shift?       @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  enrollments Enrollment[]
+  teacherAssignments TeacherAssignment[]
+  attendanceSessions AttendanceSession[]
+  timetables  Timetable[]
+
+  @@unique([campusId, classId, name])
+  @@map("sections")
+
+  // integrity relations
+  room Classroom? @relation("Section_roomId", fields: [roomId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  assessmentBySectionId Assessment[] @relation("Assessment_sectionId")
+  learningCourseBySectionId LearningCourse[] @relation("LearningCourse_sectionId")
+}
+
+model Subject {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  departmentId  String?  @db.Uuid
+  code          String
+  name          String
+  nameUr        String?
+  hasPractical  Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  department  Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  curriculum  Curriculum[]
+
+  @@unique([institutionId, code])
+  @@map("subjects")
+
+  // back-relations (integrity)
+  teacherAssignmentBySubjectId TeacherAssignment[] @relation("TeacherAssignment_subjectId")
+  studentSubjectBySubjectId StudentSubject[] @relation("StudentSubject_subjectId")
+  timetableSlotBySubjectId TimetableSlot[] @relation("TimetableSlot_subjectId")
+  attendanceSessionBySubjectId AttendanceSession[] @relation("AttendanceSession_subjectId")
+  examScheduleBySubjectId ExamSchedule[] @relation("ExamSchedule_subjectId")
+  assessmentBySubjectId Assessment[] @relation("Assessment_subjectId")
+  resultItemBySubjectId ResultItem[] @relation("ResultItem_subjectId")
+  learningCourseBySubjectId LearningCourse[] @relation("LearningCourse_subjectId")
+  questionBankBySubjectId QuestionBank[] @relation("QuestionBank_subjectId")
+}
+
+/// Curriculum = which subjects/courses a class (or program semester) studies,
+/// with credit hours, weekly periods and elective grouping. Acts as "courses".
+model Curriculum {
+  id            String   @id @default(uuid()) @db.Uuid
+  classId       String   @db.Uuid
+  subjectId     String   @db.Uuid
+  courseCode    String?
+  creditHours   Decimal  @default(0) @db.Decimal(4, 1)
+  weeklyPeriods Int      @default(5)
+  requiresLab   Boolean  @default(false)
+  isElective    Boolean  @default(false)
+  electiveGroup String?
+  totalMarks    Decimal  @default(100) @db.Decimal(7, 2)
+  passMarks     Decimal  @default(33) @db.Decimal(7, 2)
+  syllabus      Json?
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  class   Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  @@unique([classId, subjectId])
+  @@map("curriculum")
+}
+
+model Classroom {
+  id        String   @id @default(uuid()) @db.Uuid
+  campusId  String   @db.Uuid
+  code      String
+  name      String
+  capacity  Int      @default(40)
+  isLab     Boolean  @default(false)
+  labType   String?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Restrict)
+
+  @@unique([campusId, code])
+  @@map("classrooms")
+
+  // back-relations (integrity)
+  sectionByRoomId Section[] @relation("Section_roomId")
+  timetableSlotByClassroomId TimetableSlot[] @relation("TimetableSlot_classroomId")
+  examScheduleByClassroomId ExamSchedule[] @relation("ExamSchedule_classroomId")
+  seatingPlanByClassroomId SeatingPlan[] @relation("SeatingPlan_classroomId")
+  invigilationDutyByClassroomId InvigilationDuty[] @relation("InvigilationDuty_classroomId")
+}
+
+model TeacherAssignment {
+  id             String   @id @default(uuid()) @db.Uuid
+  sessionId      String   @db.Uuid
+  sectionId      String   @db.Uuid
+  subjectId      String?  @db.Uuid
+  teacherId      String   @db.Uuid
+  isClassTeacher Boolean  @default(false)
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@unique([sessionId, sectionId, subjectId, teacherId])
+  @@index([teacherId, sessionId])
+  @@map("teacher_assignments")
+
+  // integrity relations
+  session AcademicSession @relation("TeacherAssignment_sessionId", fields: [sessionId], references: [id], onDelete: Restrict)
+  subject Subject? @relation("TeacherAssignment_subjectId", fields: [subjectId], references: [id], onDelete: Restrict)
+}
+
+/// Historical enrollment record: one row per student per session/class placement.
+model Enrollment {
+  id         String           @id @default(uuid()) @db.Uuid
+  studentId  String           @db.Uuid
+  sessionId  String           @db.Uuid
+  campusId   String           @db.Uuid
+  classId    String           @db.Uuid
+  sectionId  String           @db.Uuid
+  programId  String?          @db.Uuid
+  rollNo     String?
+  status     EnrollmentStatus @default(ACTIVE)
+  startDate  DateTime         @db.Date
+  endDate    DateTime?        @db.Date
+  createdAt  DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime         @updatedAt @db.Timestamptz(6)
+
+  student  Student         @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  session  AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  campus   Campus          @relation(fields: [campusId], references: [id], onDelete: Restrict)
+  class    Class           @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section  Section         @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  program  Program?        @relation(fields: [programId], references: [id], onDelete: Restrict)
+  subjects StudentSubject[]
+
+  @@index([sectionId, status])
+  @@index([studentId])
+  @@index([campusId, sessionId])
+  @@map("enrollments")
+
+  // back-relations (integrity)
+  studentPromotionByFromEnrollmentId StudentPromotion[] @relation("StudentPromotion_fromEnrollmentId")
+  studentPromotionByToEnrollmentId StudentPromotion[] @relation("StudentPromotion_toEnrollmentId")
+  studentTransferByFromEnrollmentId StudentTransfer[] @relation("StudentTransfer_fromEnrollmentId")
+  studentTransferByToEnrollmentId StudentTransfer[] @relation("StudentTransfer_toEnrollmentId")
+  resultByEnrollmentId Result[] @relation("Result_enrollmentId")
+  invoiceByEnrollmentId Invoice[] @relation("Invoice_enrollmentId")
+}
+
+model StudentSubject {
+  id           String @id @default(uuid()) @db.Uuid
+  enrollmentId String @db.Uuid
+  subjectId    String @db.Uuid
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, subjectId])
+  @@map("student_subjects")
+
+  // integrity relations
+  subject Subject @relation("StudentSubject_subjectId", fields: [subjectId], references: [id], onDelete: Restrict)
+}
+
+model PeriodDefinition {
+  id        String  @id @default(uuid()) @db.Uuid
+  shiftId   String  @db.Uuid
+  /// null = applies to all days, else specific (e.g. Friday timings)
+  day       Weekday?
+  periodNo  Int
+  startTime String
+  endTime   String
+  isBreak   Boolean @default(false)
+
+  shift Shift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+
+  @@unique([shiftId, day, periodNo])
+  @@map("period_definitions")
+}
+
+model TeacherAvailability {
+  id        String  @id @default(uuid()) @db.Uuid
+  teacherId String  @db.Uuid
+  day       Weekday
+  periodNo  Int
+  available Boolean @default(false)
+
+  @@unique([teacherId, day, periodNo])
+  @@map("teacher_availability")
+
+  // integrity relations
+  teacher Teacher @relation("TeacherAvailability_teacherId", fields: [teacherId], references: [id], onDelete: Restrict)
+}
+
+model Timetable {
+  id          String          @id @default(uuid()) @db.Uuid
+  sessionId   String          @db.Uuid
+  sectionId   String          @db.Uuid
+  name        String
+  status      TimetableStatus @default(DRAFT)
+  generatedBy String          @default("MANUAL")
+  createdAt   DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(6)
+
+  section Section         @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  slots   TimetableSlot[]
+
+  @@index([sessionId, sectionId])
+  @@map("timetables")
+
+  // integrity relations
+  session AcademicSession @relation("Timetable_sessionId", fields: [sessionId], references: [id], onDelete: Restrict)
+}
+
+model TimetableSlot {
+  id          String  @id @default(uuid()) @db.Uuid
+  timetableId String  @db.Uuid
+  day         Weekday
+  periodNo    Int
+  subjectId   String  @db.Uuid
+  teacherId   String? @db.Uuid
+  classroomId String? @db.Uuid
+  substituteTeacherId String? @db.Uuid
+
+  timetable Timetable @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+
+  @@unique([timetableId, day, periodNo])
+  @@index([teacherId, day, periodNo])
+  @@index([classroomId, day, periodNo])
+  @@map("timetable_slots")
+
+  // integrity relations
+  subject Subject @relation("TimetableSlot_subjectId", fields: [subjectId], references: [id], onDelete: Restrict)
+  teacher Teacher? @relation("TimetableSlot_teacherId", fields: [teacherId], references: [id], onDelete: Restrict)
+  classroom Classroom? @relation("TimetableSlot_classroomId", fields: [classroomId], references: [id], onDelete: Restrict)
+  substituteTeacher Teacher? @relation("TimetableSlot_substituteTeacherId", fields: [substituteTeacherId], references: [id], onDelete: Restrict)
+}
+
+// ============================================================ STUDENTS
+model Student {
+  id                 String        @id @default(uuid()) @db.Uuid
+  institutionId      String        @db.Uuid
+  campusId           String        @db.Uuid
+  userId             String?       @unique @db.Uuid
+  registrationNo     String
+  firstName          String
+  lastName           String
+  fatherName         String
+  motherName         String?
+  gender             Gender
+  dateOfBirth        DateTime      @db.Date
+  /// AES-256-GCM encrypted B-Form / CNIC
+  bFormEnc           String?
+  /// HMAC-SHA256 of normalized B-Form for uniqueness / lookup without decryption
+  bFormHash          String?
+  nationality        String        @default("Pakistani")
+  religion           String?
+  bloodGroup         String?
+  photoFileId        String?       @db.Uuid
+  email              String?
+  phone              String?
+  permanentAddress   String?
+  presentAddress     String?
+  city               String?
+  emergencyName      String?
+  emergencyPhone     String?
+  previousInstitution String?
+  previousRecords    Json?
+  admissionDate      DateTime      @db.Date
+  status             StudentStatus @default(ACTIVE)
+  needsTransport     Boolean       @default(false)
+  needsHostel        Boolean       @default(false)
+  customFields       Json?
+  qrToken            String        @unique @default(uuid())
+  createdById        String?       @db.Uuid
+  updatedById        String?       @db.Uuid
+  createdAt          DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime      @updatedAt @db.Timestamptz(6)
+  deletedAt          DateTime?     @db.Timestamptz(6)
+
+  institution     Institution  @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  campus          Campus       @relation(fields: [campusId], references: [id], onDelete: Restrict)
+  user            User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guardians       StudentGuardian[]
+  enrollments     Enrollment[]
+  documents       StudentDocument[]
+  medicalRecords  StudentMedicalRecord[]
+  disciplinary    StudentDisciplinaryRecord[]
+  promotions      StudentPromotion[]
+  transfers       StudentTransfer[]
+  invoices        Invoice[]
+  payments        Payment[]
+  attendance      StudentAttendance[]
+  results         Result[]
+  application     AdmissionApplication?
+
+  @@unique([institutionId, registrationNo])
+  @@unique([institutionId, bFormHash])
+  @@index([campusId, status])
+  @@index([lastName, firstName])
+  @@map("students")
+
+  // integrity relations
+  photoFile MediaFile? @relation("Student_photoFileId", fields: [photoFileId], references: [id], onDelete: SetNull)
+  createdBy User? @relation("Student_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy User? @relation("Student_updatedById", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  // back-relations (integrity)
+  leaveApplicationByStudentId LeaveApplication[] @relation("LeaveApplication_studentId")
+  markByStudentId Mark[] @relation("Mark_studentId")
+  seatingPlanByStudentId SeatingPlan[] @relation("SeatingPlan_studentId")
+  studentFeeOverrideByStudentId StudentFeeOverride[] @relation("StudentFeeOverride_studentId")
+  studentDiscountByStudentId StudentDiscount[] @relation("StudentDiscount_studentId")
+  refundByStudentId Refund[] @relation("Refund_studentId")
+  submissionByStudentId Submission[] @relation("Submission_studentId")
+  quizAttemptByStudentId QuizAttempt[] @relation("QuizAttempt_studentId")
+  transportAllocationByStudentId TransportAllocation[] @relation("TransportAllocation_studentId")
+  hostelAllocationByStudentId HostelAllocation[] @relation("HostelAllocation_studentId")
+  hostelVisitorByStudentId HostelVisitor[] @relation("HostelVisitor_studentId")
+  hostelLeaveByStudentId HostelLeave[] @relation("HostelLeave_studentId")
+  parentTeacherMeetingByStudentId ParentTeacherMeeting[] @relation("ParentTeacherMeeting_studentId")
+  certificateByStudentId Certificate[] @relation("Certificate_studentId")
+
+  // back-relations (integrity)
+  libraryMemberByStudentId LibraryMember? @relation("LibraryMember_studentId")
+}
+
+model Guardian {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  userId        String?  @unique @db.Uuid
+  fullName      String
+  cnicEnc       String?
+  cnicHash      String?
+  phone         String
+  altPhone      String?
+  email         String?
+  occupation    String?
+  address       String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  institution Institution       @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  user        User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  students    StudentGuardian[]
+
+  @@unique([institutionId, cnicHash])
+  @@index([phone])
+  @@map("guardians")
+
+  // back-relations (integrity)
+  parentTeacherMeetingByGuardianId ParentTeacherMeeting[] @relation("ParentTeacherMeeting_guardianId")
+}
+
+model StudentGuardian {
+  studentId  String  @db.Uuid
+  guardianId String  @db.Uuid
+  relation   String
+  isPrimary  Boolean @default(false)
+  canPickup  Boolean @default(true)
+
+  student  Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  guardian Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, guardianId])
+  @@index([guardianId])
+  @@map("student_guardians")
+}
+
+model StudentDocument {
+  id         String   @id @default(uuid()) @db.Uuid
+  studentId  String   @db.Uuid
+  type       String
+  title      String
+  fileId     String   @db.Uuid
+  verified   Boolean  @default(false)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("student_documents")
+
+  // integrity relations
+  file MediaFile @relation("StudentDocument_fileId", fields: [fileId], references: [id], onDelete: Restrict)
+}
+
+model StudentMedicalRecord {
+  id          String   @id @default(uuid()) @db.Uuid
+  studentId   String   @db.Uuid
+  recordDate  DateTime @db.Date
+  condition   String
+  /// encrypted free-text notes
+  notesEnc    String?
+  allergies   String?
+  createdById String?  @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("student_medical_records")
+
+  // integrity relations
+  createdBy User? @relation("StudentMedicalRecord_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model StudentDisciplinaryRecord {
+  id          String   @id @default(uuid()) @db.Uuid
+  studentId   String   @db.Uuid
+  incidentDate DateTime @db.Date
+  category    String
+  description String
+  actionTaken String?
+  notifyParent Boolean @default(true)
+  createdById String?  @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("student_disciplinary_records")
+
+  // integrity relations
+  createdBy User? @relation("StudentDisciplinaryRecord_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model StudentPromotion {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentId        String   @db.Uuid
+  fromEnrollmentId String   @db.Uuid
+  toEnrollmentId   String?  @db.Uuid
+  type             String
+  remarks          String?
+  createdById      String?  @db.Uuid
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([fromEnrollmentId])
+  @@map("student_promotions")
+
+  // integrity relations
+  fromEnrollment Enrollment @relation("StudentPromotion_fromEnrollmentId", fields: [fromEnrollmentId], references: [id], onDelete: Restrict)
+  toEnrollment Enrollment? @relation("StudentPromotion_toEnrollmentId", fields: [toEnrollmentId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("StudentPromotion_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model StudentTransfer {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentId        String   @db.Uuid
+  type             String
+  fromEnrollmentId String   @db.Uuid
+  toEnrollmentId   String   @db.Uuid
+  reason           String?
+  effectiveDate    DateTime @db.Date
+  createdById      String?  @db.Uuid
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("student_transfers")
+
+  // integrity relations
+  fromEnrollment Enrollment @relation("StudentTransfer_fromEnrollmentId", fields: [fromEnrollmentId], references: [id], onDelete: Restrict)
+  toEnrollment Enrollment @relation("StudentTransfer_toEnrollmentId", fields: [toEnrollmentId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("StudentTransfer_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+// ============================================================ ADMISSIONS
+model AdmissionCycle {
+  id             String   @id @default(uuid()) @db.Uuid
+  institutionId  String   @db.Uuid
+  campusId       String   @db.Uuid
+  sessionId      String   @db.Uuid
+  classId        String   @db.Uuid
+  programId      String?  @db.Uuid
+  title          String
+  openDate       DateTime @db.Date
+  deadline       DateTime @db.Date
+  applicationFee Decimal  @default(0) @db.Decimal(14, 2)
+  seats          Int      @default(40)
+  /// e.g. {"minAgeYears":4,"maxAgeYears":6,"minPreviousPercent":45}
+  eligibility    Json?
+  /// weights e.g. {"previous":0.5,"test":0.4,"interview":0.1}
+  meritWeights   Json?
+  requiresTest   Boolean  @default(false)
+  requiresInterview Boolean @default(false)
+  customFields   Json?
+  isOpen         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(6)
+
+  applications AdmissionApplication[]
+  tests        AdmissionTest[]
+  meritLists   MeritList[]
+
+  @@index([institutionId, isOpen])
+  @@map("admission_cycles")
+
+  // integrity relations
+  institution Institution @relation("AdmissionCycle_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus @relation("AdmissionCycle_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  session AcademicSession @relation("AdmissionCycle_sessionId", fields: [sessionId], references: [id], onDelete: Restrict)
+  class Class @relation("AdmissionCycle_classId", fields: [classId], references: [id], onDelete: Restrict)
+  program Program? @relation("AdmissionCycle_programId", fields: [programId], references: [id], onDelete: Restrict)
+}
+
+model AdmissionApplication {
+  id               String          @id @default(uuid()) @db.Uuid
+  institutionId    String          @db.Uuid
+  cycleId          String          @db.Uuid
+  applicationNo    String          @unique
+  /// hash of the applicant's tracking PIN; the PIN is shown once at submission
+  trackingPinHash  String
+  status           AdmissionStatus @default(SUBMITTED)
+  source           String          @default("ONLINE")
+  firstName        String
+  lastName         String
+  fatherName       String
+  motherName       String?
+  gender           Gender
+  dateOfBirth      DateTime        @db.Date
+  bFormEnc         String?
+  bFormHash        String?
+  nationality      String          @default("Pakistani")
+  religion         String?
+  bloodGroup       String?
+  email            String?
+  phone            String
+  address          String?
+  guardianName     String
+  guardianRelation String
+  guardianPhone    String
+  guardianCnicEnc  String?
+  guardianCnicHash String?
+  guardianEmail    String?
+  guardianOccupation String?
+  previousInstitution String?
+  previousPercentage Decimal?      @db.Decimal(5, 2)
+  needsTransport   Boolean         @default(false)
+  needsHostel      Boolean         @default(false)
+  customFields     Json?
+  feePaid          Boolean         @default(false)
+  testMarks        Decimal?        @db.Decimal(7, 2)
+  interviewScore   Decimal?        @db.Decimal(7, 2)
+  meritScore       Decimal?        @db.Decimal(7, 3)
+  reviewNotes      String?
+  /// set once on conversion; unique => a single application can never create two students
+  studentId        String?         @unique @db.Uuid
+  submittedAt      DateTime?       @db.Timestamptz(6)
+  decidedAt        DateTime?       @db.Timestamptz(6)
+  decidedById      String?         @db.Uuid
+  createdAt        DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime        @updatedAt @db.Timestamptz(6)
+
+  cycle      AdmissionCycle      @relation(fields: [cycleId], references: [id], onDelete: Restrict)
+  student    Student?            @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  documents  AdmissionDocument[]
+  interviews Interview[]
+  history    AdmissionStatusHistory[]
+  meritEntries MeritListEntry[]
+
+  @@unique([cycleId, bFormHash])
+  @@index([cycleId, status])
+  @@map("admission_applications")
+
+  // integrity relations
+  institution Institution @relation("AdmissionApplication_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  decidedBy User? @relation("AdmissionApplication_decidedById", fields: [decidedById], references: [id], onDelete: SetNull)
+}
+
+model AdmissionStatusHistory {
+  id            String          @id @default(uuid()) @db.Uuid
+  applicationId String          @db.Uuid
+  fromStatus    AdmissionStatus?
+  toStatus      AdmissionStatus
+  note          String?
+  changedById   String?         @db.Uuid
+  createdAt     DateTime        @default(now()) @db.Timestamptz(6)
+
+  application AdmissionApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@map("admission_status_history")
+
+  // integrity relations
+  changedBy User? @relation("AdmissionStatusHistory_changedById", fields: [changedById], references: [id], onDelete: SetNull)
+}
+
+model AdmissionDocument {
+  id            String   @id @default(uuid()) @db.Uuid
+  applicationId String   @db.Uuid
+  type          String
+  fileId        String   @db.Uuid
+  verified      Boolean  @default(false)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  application AdmissionApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@map("admission_documents")
+
+  // integrity relations
+  file MediaFile @relation("AdmissionDocument_fileId", fields: [fileId], references: [id], onDelete: Restrict)
+}
+
+model AdmissionTest {
+  id         String   @id @default(uuid()) @db.Uuid
+  cycleId    String   @db.Uuid
+  title      String
+  testDate   DateTime @db.Timestamptz(6)
+  venue      String?
+  totalMarks Decimal  @db.Decimal(7, 2)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  cycle AdmissionCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+
+  @@map("admission_tests")
+}
+
+model Interview {
+  id            String    @id @default(uuid()) @db.Uuid
+  applicationId String    @db.Uuid
+  scheduledAt   DateTime  @db.Timestamptz(6)
+  panel         String?
+  score         Decimal?  @db.Decimal(7, 2)
+  remarks       String?
+  evaluatedAt   DateTime? @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
+
+  application AdmissionApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@map("interviews")
+}
+
+model MeritList {
+  id          String   @id @default(uuid()) @db.Uuid
+  cycleId     String   @db.Uuid
+  title       String
+  isPublished Boolean  @default(false)
+  generatedById String? @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  cycle   AdmissionCycle   @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  entries MeritListEntry[]
+
+  @@map("merit_lists")
+
+  // integrity relations
+  generatedBy User? @relation("MeritList_generatedById", fields: [generatedById], references: [id], onDelete: SetNull)
+}
+
+model MeritListEntry {
+  id            String  @id @default(uuid()) @db.Uuid
+  meritListId   String  @db.Uuid
+  applicationId String  @db.Uuid
+  rank          Int
+  score         Decimal @db.Decimal(7, 3)
+  category      String
+
+  meritList   MeritList            @relation(fields: [meritListId], references: [id], onDelete: Cascade)
+  application AdmissionApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@unique([meritListId, applicationId])
+  @@unique([meritListId, rank])
+  @@map("merit_list_entries")
+}
+
+// ============================================================ STAFF / HR
+model Designation {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  name          String
+  grade         String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  employees Employee[]
+
+  @@unique([institutionId, name])
+  @@map("designations")
+
+  // integrity relations
+  institution Institution @relation("Designation_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Employee {
+  id             String         @id @default(uuid()) @db.Uuid
+  institutionId  String         @db.Uuid
+  campusId       String         @db.Uuid
+  userId         String?        @unique @db.Uuid
+  employeeNo     String
+  departmentId   String?        @db.Uuid
+  designationId  String?        @db.Uuid
+  type           EmployeeType
+  employmentType EmploymentType @default(PERMANENT)
+  firstName      String
+  lastName       String
+  fatherName     String?
+  gender         Gender
+  dateOfBirth    DateTime?      @db.Date
+  cnicEnc        String?
+  cnicHash       String?
+  phone          String?
+  email          String?
+  address        String?
+  joiningDate    DateTime       @db.Date
+  leavingDate    DateTime?      @db.Date
+  status         EmployeeStatus @default(ACTIVE)
+  photoFileId    String?        @db.Uuid
+  bankName       String?
+  bankAccountNo  String?
+  /// website faculty profile
+  showOnWebsite  Boolean        @default(false)
+  websiteBio     String?
+  websiteOrder   Int            @default(0)
+  isManagement   Boolean        @default(false)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @db.Timestamptz(6)
+  deletedAt      DateTime?      @db.Timestamptz(6)
+
+  institution    Institution  @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  campus         Campus       @relation(fields: [campusId], references: [id], onDelete: Restrict)
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  department     Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  designation    Designation? @relation(fields: [designationId], references: [id], onDelete: SetNull)
+  teacher        Teacher?
+  qualifications Qualification[]
+  contracts      EmploymentContract[]
+  leaveBalances  LeaveBalance[]
+  salaryStructures SalaryStructure[]
+  payrolls       Payroll[]
+  attendance     EmployeeAttendance[]
+  loans          EmployeeLoan[]
+
+  @@unique([institutionId, employeeNo])
+  @@unique([institutionId, cnicHash])
+  @@index([campusId, status])
+  @@map("employees")
+
+  // integrity relations
+  photoFile MediaFile? @relation("Employee_photoFileId", fields: [photoFileId], references: [id], onDelete: SetNull)
+
+  // back-relations (integrity)
+  departmentByHeadEmployeeId Department[] @relation("Department_headEmployeeId")
+  performanceEvaluationByEmployeeId PerformanceEvaluation[] @relation("PerformanceEvaluation_employeeId")
+  leaveApplicationByEmployeeId LeaveApplication[] @relation("LeaveApplication_employeeId")
+  invigilationDutyByEmployeeId InvigilationDuty[] @relation("InvigilationDuty_employeeId")
+  driverByEmployeeId Driver[] @relation("Driver_employeeId")
+  transportAllocationByEmployeeId TransportAllocation[] @relation("TransportAllocation_employeeId")
+  hostelByWardenId Hostel[] @relation("Hostel_wardenId")
+  certificateByEmployeeId Certificate[] @relation("Certificate_employeeId")
+
+  // back-relations (integrity)
+  employeeSeparationByEmployeeId EmployeeSeparation? @relation("EmployeeSeparation_employeeId")
+  libraryMemberByEmployeeId LibraryMember? @relation("LibraryMember_employeeId")
+}
+
+model Teacher {
+  id               String   @id @default(uuid()) @db.Uuid
+  employeeId       String   @unique @db.Uuid
+  specialization   String?
+  experienceYears  Int      @default(0)
+  maxWeeklyPeriods Int      @default(30)
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
+
+  employee    Employee            @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  assignments TeacherAssignment[]
+
+  @@map("teachers")
+
+  // back-relations (integrity)
+  teacherAvailabilityByTeacherId TeacherAvailability[] @relation("TeacherAvailability_teacherId")
+  timetableSlotByTeacherId TimetableSlot[] @relation("TimetableSlot_teacherId")
+  timetableSlotBySubstituteTeacherId TimetableSlot[] @relation("TimetableSlot_substituteTeacherId")
+  learningCourseByTeacherId LearningCourse[] @relation("LearningCourse_teacherId")
+  parentTeacherMeetingByTeacherId ParentTeacherMeeting[] @relation("ParentTeacherMeeting_teacherId")
+}
+
+model Qualification {
+  id          String  @id @default(uuid()) @db.Uuid
+  employeeId  String  @db.Uuid
+  degree      String
+  institution String
+  year        Int?
+  grade       String?
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@map("qualifications")
+}
+
+model EmploymentContract {
+  id         String    @id @default(uuid()) @db.Uuid
+  employeeId String    @db.Uuid
+  type       EmploymentType
+  startDate  DateTime  @db.Date
+  endDate    DateTime? @db.Date
+  terms      String?
+  fileId     String?   @db.Uuid
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@map("employment_contracts")
+
+  // integrity relations
+  file MediaFile? @relation("EmploymentContract_fileId", fields: [fileId], references: [id], onDelete: SetNull)
+}
+
+model EmployeeSeparation {
+  id             String   @id @default(uuid()) @db.Uuid
+  employeeId     String   @unique @db.Uuid
+  type           String
+  noticeDate     DateTime @db.Date
+  lastWorkingDay DateTime @db.Date
+  reason         String?
+  clearance      Json?
+  status         ApprovalStatus @default(PENDING)
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("employee_separations")
+
+  // integrity relations
+  employee Employee @relation("EmployeeSeparation_employeeId", fields: [employeeId], references: [id], onDelete: Restrict)
+}
+
+model PerformanceEvaluation {
+  id          String   @id @default(uuid()) @db.Uuid
+  employeeId  String   @db.Uuid
+  period      String
+  scores      Json
+  overall     Decimal  @db.Decimal(5, 2)
+  comments    String?
+  evaluatorId String?  @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([employeeId])
+  @@map("performance_evaluations")
+
+  // integrity relations
+  employee Employee @relation("PerformanceEvaluation_employeeId", fields: [employeeId], references: [id], onDelete: Restrict)
+  evaluator User? @relation("PerformanceEvaluation_evaluatorId", fields: [evaluatorId], references: [id], onDelete: SetNull)
+}
+
+model LeaveType {
+  id            String  @id @default(uuid()) @db.Uuid
+  institutionId String  @db.Uuid
+  code          String
+  name          String
+  annualQuota   Decimal @default(0) @db.Decimal(5, 1)
+  isPaid        Boolean @default(true)
+  appliesTo     String  @default("EMPLOYEE")
+
+  balances     LeaveBalance[]
+  applications LeaveApplication[]
+
+  @@unique([institutionId, code])
+  @@map("leave_types")
+
+  // integrity relations
+  institution Institution @relation("LeaveType_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model LeaveBalance {
+  id          String  @id @default(uuid()) @db.Uuid
+  employeeId  String  @db.Uuid
+  leaveTypeId String  @db.Uuid
+  year        Int
+  allocated   Decimal @db.Decimal(5, 1)
+  used        Decimal @default(0) @db.Decimal(5, 1)
+
+  employee  Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, leaveTypeId, year])
+  @@map("leave_balances")
+}
+
+/// Used for employee leave AND student leave (one of employeeId / studentId).
+model LeaveApplication {
+  id           String         @id @default(uuid()) @db.Uuid
+  campusId     String         @db.Uuid
+  leaveTypeId  String?        @db.Uuid
+  employeeId   String?        @db.Uuid
+  studentId    String?        @db.Uuid
+  fromDate     DateTime       @db.Date
+  toDate       DateTime       @db.Date
+  days         Decimal        @db.Decimal(5, 1)
+  reason       String
+  status       ApprovalStatus @default(PENDING)
+  appliedById  String         @db.Uuid
+  reviewedById String?        @db.Uuid
+  reviewNote   String?
+  reviewedAt   DateTime?      @db.Timestamptz(6)
+  createdAt    DateTime       @default(now()) @db.Timestamptz(6)
+
+  leaveType LeaveType? @relation(fields: [leaveTypeId], references: [id])
+
+  @@index([campusId, status])
+  @@map("leave_applications")
+
+  // integrity relations
+  campus Campus @relation("LeaveApplication_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  employee Employee? @relation("LeaveApplication_employeeId", fields: [employeeId], references: [id], onDelete: Restrict)
+  student Student? @relation("LeaveApplication_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+  appliedBy User @relation("LeaveApplication_appliedById", fields: [appliedById], references: [id], onDelete: Restrict)
+  reviewedBy User? @relation("LeaveApplication_reviewedById", fields: [reviewedById], references: [id], onDelete: SetNull)
+}
+
+model SalaryComponent {
+  id            String              @id @default(uuid()) @db.Uuid
+  institutionId String              @db.Uuid
+  code          String
+  name          String
+  type          SalaryComponentType
+  calcType      CalcType            @default(FIXED)
+  defaultValue  Decimal             @default(0) @db.Decimal(14, 2)
+  isTaxable     Boolean             @default(true)
+  isActive      Boolean             @default(true)
+
+  items SalaryStructureItem[]
+
+  @@unique([institutionId, code])
+  @@map("salary_components")
+
+  // integrity relations
+  institution Institution @relation("SalaryComponent_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model SalaryStructure {
+  id            String   @id @default(uuid()) @db.Uuid
+  employeeId    String   @db.Uuid
+  effectiveFrom DateTime @db.Date
+  basicSalary   Decimal  @db.Decimal(14, 2)
+  createdById   String?  @db.Uuid
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  employee Employee              @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  items    SalaryStructureItem[]
+
+  @@unique([employeeId, effectiveFrom])
+  @@map("salary_structures")
+
+  // integrity relations
+  createdBy User? @relation("SalaryStructure_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model SalaryStructureItem {
+  id          String  @id @default(uuid()) @db.Uuid
+  structureId String  @db.Uuid
+  componentId String  @db.Uuid
+  value       Decimal @db.Decimal(14, 2)
+
+  structure SalaryStructure @relation(fields: [structureId], references: [id], onDelete: Cascade)
+  component SalaryComponent @relation(fields: [componentId], references: [id], onDelete: Restrict)
+
+  @@unique([structureId, componentId])
+  @@map("salary_structure_items")
+}
+
+/// Configurable annual income tax slabs. Nothing is hard-coded.
+model TaxSlab {
+  id            String  @id @default(uuid()) @db.Uuid
+  institutionId String  @db.Uuid
+  fiscalYear    String
+  minIncome     Decimal @db.Decimal(14, 2)
+  maxIncome     Decimal? @db.Decimal(14, 2)
+  fixedAmount   Decimal @default(0) @db.Decimal(14, 2)
+  rate          Decimal @default(0) @db.Decimal(6, 4)
+
+  @@index([institutionId, fiscalYear])
+  @@map("tax_slabs")
+
+  // integrity relations
+  institution Institution @relation("TaxSlab_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model EmployeeLoan {
+  id          String   @id @default(uuid()) @db.Uuid
+  employeeId  String   @db.Uuid
+  type        String   @default("LOAN")
+  principal   Decimal  @db.Decimal(14, 2)
+  installment Decimal  @db.Decimal(14, 2)
+  balance     Decimal  @db.Decimal(14, 2)
+  issuedOn    DateTime @db.Date
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@map("employee_loans")
+}
+
+model PayrollRun {
+  id            String        @id @default(uuid()) @db.Uuid
+  institutionId String        @db.Uuid
+  campusId      String        @db.Uuid
+  month         String
+  status        PayrollStatus @default(DRAFT)
+  totalGross    Decimal       @default(0) @db.Decimal(14, 2)
+  totalNet      Decimal       @default(0) @db.Decimal(14, 2)
+  approvedById  String?       @db.Uuid
+  approvedAt    DateTime?     @db.Timestamptz(6)
+  journalEntryId String?      @db.Uuid
+  createdById   String?       @db.Uuid
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(6)
+
+  payrolls Payroll[]
+
+  @@unique([campusId, month])
+  @@map("payroll_runs")
+
+  // integrity relations
+  institution Institution @relation("PayrollRun_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus @relation("PayrollRun_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  approvedBy User? @relation("PayrollRun_approvedById", fields: [approvedById], references: [id], onDelete: SetNull)
+  journalEntry JournalEntry? @relation("PayrollRun_journalEntryId", fields: [journalEntryId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("PayrollRun_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model Payroll {
+  id           String   @id @default(uuid()) @db.Uuid
+  payrollRunId String   @db.Uuid
+  employeeId   String   @db.Uuid
+  basicSalary  Decimal  @db.Decimal(14, 2)
+  allowances   Decimal  @db.Decimal(14, 2)
+  deductions   Decimal  @db.Decimal(14, 2)
+  tax          Decimal  @db.Decimal(14, 2)
+  grossPay     Decimal  @db.Decimal(14, 2)
+  netPay       Decimal  @db.Decimal(14, 2)
+  paidAt       DateTime? @db.Timestamptz(6)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  run      PayrollRun    @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  employee Employee      @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  items    PayrollItem[]
+
+  @@unique([payrollRunId, employeeId])
+  @@map("payrolls")
+}
+
+model PayrollItem {
+  id        String              @id @default(uuid()) @db.Uuid
+  payrollId String              @db.Uuid
+  code      String
+  name      String
+  type      SalaryComponentType
+  amount    Decimal             @db.Decimal(14, 2)
+
+  payroll Payroll @relation(fields: [payrollId], references: [id], onDelete: Cascade)
+
+  @@map("payroll_items")
+}
+
+// ============================================================ ATTENDANCE
+model AttendanceSession {
+  id         String          @id @default(uuid()) @db.Uuid
+  campusId   String          @db.Uuid
+  sectionId  String          @db.Uuid
+  date       DateTime        @db.Date
+  scope      AttendanceScope @default(DAILY)
+  subjectId  String?         @db.Uuid
+  periodNo   Int?
+  /// "DAILY" | "SUBJ:<uuid>" | "PER:<n>" - makes uniqueness NULL-safe
+  scopeKey   String
+  takenById  String          @db.Uuid
+  createdAt  DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime        @updatedAt @db.Timestamptz(6)
+
+  section Section             @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  records StudentAttendance[]
+
+  @@unique([sectionId, date, scopeKey])
+  @@index([campusId, date])
+  @@map("attendance_sessions")
+
+  // integrity relations
+  campus Campus @relation("AttendanceSession_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  subject Subject? @relation("AttendanceSession_subjectId", fields: [subjectId], references: [id], onDelete: Restrict)
+  takenBy User @relation("AttendanceSession_takenById", fields: [takenById], references: [id], onDelete: Restrict)
+}
+
+model StudentAttendance {
+  id         String           @id @default(uuid()) @db.Uuid
+  sessionId  String           @db.Uuid
+  studentId  String           @db.Uuid
+  status     AttendanceStatus
+  remarks    String?
+  notifiedAt DateTime?        @db.Timestamptz(6)
+  createdAt  DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime         @updatedAt @db.Timestamptz(6)
+
+  session AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student Student           @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  corrections AttendanceCorrection[]
+
+  @@unique([sessionId, studentId])
+  @@index([studentId])
+  @@map("student_attendance")
+}
+
+model EmployeeAttendance {
+  id         String           @id @default(uuid()) @db.Uuid
+  employeeId String           @db.Uuid
+  date       DateTime         @db.Date
+  status     AttendanceStatus
+  checkIn    DateTime?        @db.Timestamptz(6)
+  checkOut   DateTime?        @db.Timestamptz(6)
+  source     String           @default("MANUAL")
+  markedById String?          @db.Uuid
+  createdAt  DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime         @updatedAt @db.Timestamptz(6)
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@unique([employeeId, date])
+  @@map("employee_attendance")
+
+  // integrity relations
+  markedBy User? @relation("EmployeeAttendance_markedById", fields: [markedById], references: [id], onDelete: SetNull)
+}
+
+model AttendanceCorrection {
+  id                  String           @id @default(uuid()) @db.Uuid
+  studentAttendanceId String           @db.Uuid
+  requestedStatus     AttendanceStatus
+  reason              String
+  status              ApprovalStatus   @default(PENDING)
+  requestedById       String           @db.Uuid
+  reviewedById        String?          @db.Uuid
+  reviewedAt          DateTime?        @db.Timestamptz(6)
+  createdAt           DateTime         @default(now()) @db.Timestamptz(6)
+
+  record StudentAttendance @relation(fields: [studentAttendanceId], references: [id], onDelete: Cascade)
+
+  @@map("attendance_corrections")
+
+  // integrity relations
+  requestedBy User @relation("AttendanceCorrection_requestedById", fields: [requestedById], references: [id], onDelete: Restrict)
+  reviewedBy User? @relation("AttendanceCorrection_reviewedById", fields: [reviewedById], references: [id], onDelete: SetNull)
+}
+
+// ============================================================ EXAMINATIONS
+model GradingScale {
+  id               String       @id @default(uuid()) @db.Uuid
+  institutionId    String       @db.Uuid
+  name             String
+  type             GradingType  @default(PERCENTAGE)
+  passPercentage   Decimal      @default(33) @db.Decimal(5, 2)
+  roundingMode     RoundingMode @default(HALF_UP)
+  roundingDecimals Int          @default(2)
+  isDefault        Boolean      @default(false)
+  createdAt        DateTime     @default(now()) @db.Timestamptz(6)
+
+  rules        GradingRule[]
+  examinations Examination[]
+
+  @@unique([institutionId, name])
+  @@map("grading_scales")
+
+  // integrity relations
+  institution Institution @relation("GradingScale_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model GradingRule {
+  id         String  @id @default(uuid()) @db.Uuid
+  scaleId    String  @db.Uuid
+  minPercent Decimal @db.Decimal(5, 2)
+  maxPercent Decimal @db.Decimal(5, 2)
+  grade      String
+  gradePoint Decimal @db.Decimal(3, 2)
+  isPass     Boolean @default(true)
+  remark     String?
+
+  scale GradingScale @relation(fields: [scaleId], references: [id], onDelete: Cascade)
+
+  @@unique([scaleId, grade])
+  @@map("grading_rules")
+}
+
+model Examination {
+  id               String     @id @default(uuid()) @db.Uuid
+  institutionId    String     @db.Uuid
+  campusId         String     @db.Uuid
+  sessionId        String     @db.Uuid
+  termId           String?    @db.Uuid
+  gradingScaleId   String     @db.Uuid
+  name             String
+  category         AssessmentCategory
+  startDate        DateTime   @db.Date
+  endDate          DateTime   @db.Date
+  status           ExamStatus @default(DRAFT)
+  isSupplementary  Boolean    @default(false)
+  parentExamId     String?    @db.Uuid
+  showPosition     Boolean    @default(true)
+  /// weight applied when this exam feeds a combined/annual result
+  weight           Decimal    @default(100) @db.Decimal(5, 2)
+  publishedAt      DateTime?  @db.Timestamptz(6)
+  createdAt        DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime   @updatedAt @db.Timestamptz(6)
+
+  session      AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  gradingScale GradingScale    @relation(fields: [gradingScaleId], references: [id], onDelete: Restrict)
+  schedules    ExamSchedule[]
+  results      Result[]
+  publications ResultPublication[]
+
+  @@index([campusId, sessionId])
+  @@map("examinations")
+
+  // integrity relations
+  institution Institution @relation("Examination_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus @relation("Examination_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  term Term? @relation("Examination_termId", fields: [termId], references: [id], onDelete: Restrict)
+  parentExam Examination? @relation("Examination_parentExamId", fields: [parentExamId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  examinationByParentExamId Examination[] @relation("Examination_parentExamId")
+}
+
+model ExamSchedule {
+  id            String   @id @default(uuid()) @db.Uuid
+  examinationId String   @db.Uuid
+  classId       String   @db.Uuid
+  subjectId     String   @db.Uuid
+  examDate      DateTime @db.Date
+  startTime     String
+  endTime       String
+  classroomId   String?  @db.Uuid
+  totalMarks    Decimal  @db.Decimal(7, 2)
+  passMarks     Decimal  @db.Decimal(7, 2)
+  practicalMarks Decimal @default(0) @db.Decimal(7, 2)
+  creditHours   Decimal  @default(0) @db.Decimal(4, 1)
+
+  examination Examination  @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  assessments Assessment[]
+  seating     SeatingPlan[]
+  invigilation InvigilationDuty[]
+
+  @@unique([examinationId, classId, subjectId])
+  @@map("exam_schedules")
+
+  // integrity relations
+  class Class @relation("ExamSchedule_classId", fields: [classId], references: [id], onDelete: Restrict)
+  subject Subject @relation("ExamSchedule_subjectId", fields: [subjectId], references: [id], onDelete: Restrict)
+  classroom Classroom? @relation("ExamSchedule_classroomId", fields: [classroomId], references: [id], onDelete: Restrict)
+}
+
+/// Any marked component: an exam paper (theory/practical), a test, a quiz, an assignment.
+model Assessment {
+  id             String             @id @default(uuid()) @db.Uuid
+  sectionId      String             @db.Uuid
+  subjectId      String             @db.Uuid
+  examScheduleId String?            @db.Uuid
+  name           String
+  category       AssessmentCategory
+  component      String             @default("THEORY")
+  totalMarks     Decimal            @db.Decimal(7, 2)
+  weight         Decimal            @default(100) @db.Decimal(5, 2)
+  assessedOn     DateTime?          @db.Date
+  isLocked       Boolean            @default(false)
+  createdById    String?            @db.Uuid
+  createdAt      DateTime           @default(now()) @db.Timestamptz(6)
+
+  examSchedule ExamSchedule? @relation(fields: [examScheduleId], references: [id], onDelete: Cascade)
+  marks        Mark[]
+
+  @@unique([sectionId, examScheduleId, component])
+  @@index([sectionId, subjectId])
+  @@map("assessments")
+
+  // integrity relations
+  section Section @relation("Assessment_sectionId", fields: [sectionId], references: [id], onDelete: Restrict)
+  subject Subject @relation("Assessment_subjectId", fields: [subjectId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("Assessment_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model Mark {
+  id           String     @id @default(uuid()) @db.Uuid
+  assessmentId String     @db.Uuid
+  studentId    String     @db.Uuid
+  obtained     Decimal?   @db.Decimal(7, 2)
+  isAbsent     Boolean    @default(false)
+  status       MarkStatus @default(DRAFT)
+  enteredById  String     @db.Uuid
+  verifiedById String?    @db.Uuid
+  createdAt    DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(6)
+
+  assessment Assessment    @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  history    MarkHistory[]
+
+  @@unique([assessmentId, studentId])
+  @@index([studentId])
+  @@map("marks")
+
+  // integrity relations
+  student Student @relation("Mark_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+  enteredBy User @relation("Mark_enteredById", fields: [enteredById], references: [id], onDelete: Restrict)
+  verifiedBy User? @relation("Mark_verifiedById", fields: [verifiedById], references: [id], onDelete: SetNull)
+}
+
+model MarkHistory {
+  id          String   @id @default(uuid()) @db.Uuid
+  markId      String   @db.Uuid
+  oldValue    Decimal? @db.Decimal(7, 2)
+  newValue    Decimal? @db.Decimal(7, 2)
+  reason      String?
+  changedById String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  mark Mark @relation(fields: [markId], references: [id], onDelete: Cascade)
+
+  @@map("mark_history")
+
+  // integrity relations
+  changedBy User @relation("MarkHistory_changedById", fields: [changedById], references: [id], onDelete: Restrict)
+}
+
+model Result {
+  id               String       @id @default(uuid()) @db.Uuid
+  examinationId    String       @db.Uuid
+  studentId        String       @db.Uuid
+  enrollmentId     String       @db.Uuid
+  totalMarks       Decimal      @db.Decimal(9, 2)
+  obtainedMarks    Decimal      @db.Decimal(9, 2)
+  percentage       Decimal      @db.Decimal(6, 2)
+  grade            String
+  gpa              Decimal?     @db.Decimal(3, 2)
+  cgpa             Decimal?     @db.Decimal(3, 2)
+  position         Int?
+  status           ResultStatus
+  attendancePct    Decimal?     @db.Decimal(5, 2)
+  remarks          String?
+  verificationCode String       @unique
+  computedAt       DateTime     @default(now()) @db.Timestamptz(6)
+
+  examination Examination  @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  student     Student      @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  items       ResultItem[]
+
+  @@unique([examinationId, studentId])
+  @@map("results")
+
+  // integrity relations
+  enrollment Enrollment @relation("Result_enrollmentId", fields: [enrollmentId], references: [id], onDelete: Restrict)
+}
+
+model ResultItem {
+  id            String  @id @default(uuid()) @db.Uuid
+  resultId      String  @db.Uuid
+  subjectId     String  @db.Uuid
+  subjectName   String
+  totalMarks    Decimal @db.Decimal(7, 2)
+  obtainedMarks Decimal @db.Decimal(7, 2)
+  percentage    Decimal @db.Decimal(6, 2)
+  grade         String
+  gradePoint    Decimal @db.Decimal(3, 2)
+  creditHours   Decimal @db.Decimal(4, 1)
+  isPass        Boolean
+  isAbsent      Boolean @default(false)
+
+  result Result @relation(fields: [resultId], references: [id], onDelete: Cascade)
+  rechecks RecheckingApplication[]
+
+  @@unique([resultId, subjectId])
+  @@map("result_items")
+
+  // integrity relations
+  subject Subject @relation("ResultItem_subjectId", fields: [subjectId], references: [id], onDelete: Restrict)
+}
+
+model ResultPublication {
+  id            String   @id @default(uuid()) @db.Uuid
+  examinationId String   @db.Uuid
+  publishedById String   @db.Uuid
+  note          String?
+  publishedAt   DateTime @default(now()) @db.Timestamptz(6)
+  revokedAt     DateTime? @db.Timestamptz(6)
+
+  examination Examination @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+
+  @@map("result_publications")
+
+  // integrity relations
+  publishedBy User @relation("ResultPublication_publishedById", fields: [publishedById], references: [id], onDelete: Restrict)
+}
+
+model RecheckingApplication {
+  id           String         @id @default(uuid()) @db.Uuid
+  resultItemId String         @db.Uuid
+  reason       String
+  status       ApprovalStatus @default(PENDING)
+  outcome      String?
+  createdAt    DateTime       @default(now()) @db.Timestamptz(6)
+
+  resultItem ResultItem @relation(fields: [resultItemId], references: [id], onDelete: Cascade)
+
+  @@map("rechecking_applications")
+}
+
+model SeatingPlan {
+  id             String @id @default(uuid()) @db.Uuid
+  examScheduleId String @db.Uuid
+  classroomId    String @db.Uuid
+  studentId      String @db.Uuid
+  seatNo         String
+
+  examSchedule ExamSchedule @relation(fields: [examScheduleId], references: [id], onDelete: Cascade)
+
+  @@unique([examScheduleId, studentId])
+  @@unique([examScheduleId, classroomId, seatNo])
+  @@map("seating_plans")
+
+  // integrity relations
+  classroom Classroom @relation("SeatingPlan_classroomId", fields: [classroomId], references: [id], onDelete: Restrict)
+  student Student @relation("SeatingPlan_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+}
+
+model InvigilationDuty {
+  id             String @id @default(uuid()) @db.Uuid
+  examScheduleId String @db.Uuid
+  classroomId    String @db.Uuid
+  employeeId     String @db.Uuid
+
+  examSchedule ExamSchedule @relation(fields: [examScheduleId], references: [id], onDelete: Cascade)
+
+  @@unique([examScheduleId, employeeId])
+  @@map("invigilation_duties")
+
+  // integrity relations
+  classroom Classroom @relation("InvigilationDuty_classroomId", fields: [classroomId], references: [id], onDelete: Restrict)
+  employee Employee @relation("InvigilationDuty_employeeId", fields: [employeeId], references: [id], onDelete: Restrict)
+}
+
+// ============================================================ FINANCE
+model ChartOfAccount {
+  id            String      @id @default(uuid()) @db.Uuid
+  institutionId String      @db.Uuid
+  code          String
+  name          String
+  type          AccountType
+  parentId      String?     @db.Uuid
+  isSystem      Boolean     @default(false)
+  isActive      Boolean     @default(true)
+  createdAt     DateTime    @default(now()) @db.Timestamptz(6)
+
+  institution Institution        @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  lines       JournalEntryLine[]
+
+  @@unique([institutionId, code])
+  @@map("chart_of_accounts")
+
+  // integrity relations
+  parent ChartOfAccount? @relation("ChartOfAccount_parentId", fields: [parentId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  chartOfAccountByParentId ChartOfAccount[] @relation("ChartOfAccount_parentId")
+  bankAccountByLedgerAccountId BankAccount[] @relation("BankAccount_ledgerAccountId")
+  feeTypeByLedgerAccountId FeeType[] @relation("FeeType_ledgerAccountId")
+  expenseByExpenseAccountId Expense[] @relation("Expense_expenseAccountId")
+  otherIncomeByIncomeAccountId OtherIncome[] @relation("OtherIncome_incomeAccountId")
+}
+
+model JournalEntry {
+  id            String        @id @default(uuid()) @db.Uuid
+  institutionId String        @db.Uuid
+  campusId      String?       @db.Uuid
+  entryNo       String
+  entryDate     DateTime      @db.Date
+  description   String
+  sourceType    String
+  sourceId      String?       @db.Uuid
+  status        JournalStatus @default(POSTED)
+  reversalOfId  String?       @unique @db.Uuid
+  postedById    String?       @db.Uuid
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+
+  lines JournalEntryLine[]
+
+  @@unique([institutionId, entryNo])
+  @@index([sourceType, sourceId])
+  @@index([entryDate])
+  @@map("journal_entries")
+
+  // integrity relations
+  institution Institution @relation("JournalEntry_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus? @relation("JournalEntry_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  postedBy User? @relation("JournalEntry_postedById", fields: [postedById], references: [id], onDelete: SetNull)
+
+  // back-relations (integrity)
+  payrollRunByJournalEntryId PayrollRun[] @relation("PayrollRun_journalEntryId")
+  invoiceByJournalEntryId Invoice[] @relation("Invoice_journalEntryId")
+  paymentByJournalEntryId Payment[] @relation("Payment_journalEntryId")
+  refundByJournalEntryId Refund[] @relation("Refund_journalEntryId")
+  expenseByJournalEntryId Expense[] @relation("Expense_journalEntryId")
+  otherIncomeByJournalEntryId OtherIncome[] @relation("OtherIncome_journalEntryId")
+
+  // integrity relations
+  reversalOf JournalEntry? @relation("JournalEntry_reversalOfId", fields: [reversalOfId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  journalEntryByReversalOfId JournalEntry? @relation("JournalEntry_reversalOfId")
+}
+
+model JournalEntryLine {
+  id        String  @id @default(uuid()) @db.Uuid
+  entryId   String  @db.Uuid
+  accountId String  @db.Uuid
+  debit     Decimal @default(0) @db.Decimal(14, 2)
+  credit    Decimal @default(0) @db.Decimal(14, 2)
+  memo      String?
+
+  entry   JournalEntry   @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  account ChartOfAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([accountId])
+  @@map("journal_entry_lines")
+}
+
+model BankAccount {
+  id               String   @id @default(uuid()) @db.Uuid
+  institutionId    String   @db.Uuid
+  campusId         String?  @db.Uuid
+  title            String
+  bankName         String
+  branch           String?
+  accountNo        String
+  iban             String?
+  ledgerAccountId  String   @db.Uuid
+  showOnChallan    Boolean  @default(true)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([institutionId, accountNo])
+  @@map("bank_accounts")
+
+  // integrity relations
+  institution Institution @relation("BankAccount_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus? @relation("BankAccount_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  ledgerAccount ChartOfAccount @relation("BankAccount_ledgerAccountId", fields: [ledgerAccountId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  paymentByBankAccountId Payment[] @relation("Payment_bankAccountId")
+  expenseByBankAccountId Expense[] @relation("Expense_bankAccountId")
+  otherIncomeByBankAccountId OtherIncome[] @relation("OtherIncome_bankAccountId")
+}
+
+model FeeType {
+  id              String   @id @default(uuid()) @db.Uuid
+  institutionId   String   @db.Uuid
+  code            String
+  name            String
+  nameUr          String?
+  isRefundable    Boolean  @default(false)
+  /// Income (or liability for deposits) ledger account credited when invoiced
+  ledgerAccountId String   @db.Uuid
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  structureItems FeeStructureItem[]
+
+  @@unique([institutionId, code])
+  @@map("fee_types")
+
+  // integrity relations
+  ledgerAccount ChartOfAccount @relation("FeeType_ledgerAccountId", fields: [ledgerAccountId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  studentFeeOverrideByFeeTypeId StudentFeeOverride[] @relation("StudentFeeOverride_feeTypeId")
+  invoiceItemByFeeTypeId InvoiceItem[] @relation("InvoiceItem_feeTypeId")
+}
+
+model FeeStructure {
+  id          String   @id @default(uuid()) @db.Uuid
+  campusId    String   @db.Uuid
+  sessionId   String   @db.Uuid
+  classId     String?  @db.Uuid
+  programId   String?  @db.Uuid
+  name        String
+  isActive    Boolean  @default(true)
+  showOnWebsite Boolean @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  items FeeStructureItem[]
+
+  @@index([campusId, sessionId, classId])
+  @@map("fee_structures")
+
+  // integrity relations
+  campus Campus @relation("FeeStructure_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  session AcademicSession @relation("FeeStructure_sessionId", fields: [sessionId], references: [id], onDelete: Restrict)
+  class Class? @relation("FeeStructure_classId", fields: [classId], references: [id], onDelete: Restrict)
+  program Program? @relation("FeeStructure_programId", fields: [programId], references: [id], onDelete: Restrict)
+}
+
+model FeeStructureItem {
+  id          String       @id @default(uuid()) @db.Uuid
+  structureId String       @db.Uuid
+  feeTypeId   String       @db.Uuid
+  amount      Decimal      @db.Decimal(14, 2)
+  frequency   FeeFrequency
+
+  structure FeeStructure @relation(fields: [structureId], references: [id], onDelete: Cascade)
+  feeType   FeeType      @relation(fields: [feeTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([structureId, feeTypeId])
+  @@map("fee_structure_items")
+}
+
+/// Student-specific override of a fee type amount (e.g. negotiated fee).
+model StudentFeeOverride {
+  id        String   @id @default(uuid()) @db.Uuid
+  studentId String   @db.Uuid
+  feeTypeId String   @db.Uuid
+  amount    Decimal  @db.Decimal(14, 2)
+  reason    String?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([studentId, feeTypeId])
+  @@map("student_fee_overrides")
+
+  // integrity relations
+  student Student @relation("StudentFeeOverride_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+  feeType FeeType @relation("StudentFeeOverride_feeTypeId", fields: [feeTypeId], references: [id], onDelete: Restrict)
+}
+
+model Discount {
+  id            String           @id @default(uuid()) @db.Uuid
+  institutionId String           @db.Uuid
+  name          String
+  category      DiscountCategory
+  type          DiscountType
+  value         Decimal          @db.Decimal(14, 2)
+  /// null = applies to tuition-type fee only (code TUITION); else list of fee type codes
+  feeTypeCodes  String[]
+  isActive      Boolean          @default(true)
+  createdAt     DateTime         @default(now()) @db.Timestamptz(6)
+
+  students StudentDiscount[]
+
+  @@unique([institutionId, name])
+  @@map("discounts")
+
+  // integrity relations
+  institution Institution @relation("Discount_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Scholarship {
+  id            String       @id @default(uuid()) @db.Uuid
+  institutionId String       @db.Uuid
+  name          String
+  description   String?
+  type          DiscountType
+  value         Decimal      @db.Decimal(14, 2)
+  feeTypeCodes  String[]
+  criteria      String?
+  showOnWebsite Boolean      @default(true)
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(6)
+
+  students StudentDiscount[]
+
+  @@unique([institutionId, name])
+  @@map("scholarships")
+
+  // integrity relations
+  institution Institution @relation("Scholarship_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model StudentDiscount {
+  id            String    @id @default(uuid()) @db.Uuid
+  studentId     String    @db.Uuid
+  discountId    String?   @db.Uuid
+  scholarshipId String?   @db.Uuid
+  validFrom     DateTime  @db.Date
+  validTo       DateTime? @db.Date
+  approvedById  String?   @db.Uuid
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
+
+  discount    Discount?    @relation(fields: [discountId], references: [id], onDelete: Restrict)
+  scholarship Scholarship? @relation(fields: [scholarshipId], references: [id], onDelete: Restrict)
+
+  @@index([studentId])
+  @@map("student_discounts")
+
+  // integrity relations
+  student Student @relation("StudentDiscount_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+  approvedBy User? @relation("StudentDiscount_approvedById", fields: [approvedById], references: [id], onDelete: SetNull)
+}
+
+model Invoice {
+  id              String        @id @default(uuid()) @db.Uuid
+  institutionId   String        @db.Uuid
+  campusId        String        @db.Uuid
+  sessionId       String        @db.Uuid
+  studentId       String        @db.Uuid
+  enrollmentId    String?       @db.Uuid
+  challanNo       String        @unique
+  /// e.g. "2026-03" or "2026-SEM1" or "ADM"; with studentId forms the anti-duplicate key
+  period          String
+  description     String?
+  issueDate       DateTime      @db.Date
+  dueDate         DateTime      @db.Date
+  subtotal        Decimal       @db.Decimal(14, 2)
+  discountTotal   Decimal       @default(0) @db.Decimal(14, 2)
+  fineTotal       Decimal       @default(0) @db.Decimal(14, 2)
+  total           Decimal       @db.Decimal(14, 2)
+  paidAmount      Decimal       @default(0) @db.Decimal(14, 2)
+  status          InvoiceStatus @default(UNPAID)
+  journalEntryId  String?       @db.Uuid
+  createdById     String?       @db.Uuid
+  cancelledAt     DateTime?     @db.Timestamptz(6)
+  createdAt       DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime      @updatedAt @db.Timestamptz(6)
+
+  student     Student             @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  items       InvoiceItem[]
+  allocations PaymentAllocation[]
+
+  @@unique([studentId, period])
+  @@index([campusId, status, dueDate])
+  @@map("invoices")
+
+  // integrity relations
+  institution Institution @relation("Invoice_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus @relation("Invoice_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  session AcademicSession @relation("Invoice_sessionId", fields: [sessionId], references: [id], onDelete: Restrict)
+  enrollment Enrollment? @relation("Invoice_enrollmentId", fields: [enrollmentId], references: [id], onDelete: Restrict)
+  journalEntry JournalEntry? @relation("Invoice_journalEntryId", fields: [journalEntryId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("Invoice_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+
+  // back-relations (integrity)
+  gatewayTransactionByInvoiceId GatewayTransaction[] @relation("GatewayTransaction_invoiceId")
+  libraryFineByInvoiceId LibraryFine[] @relation("LibraryFine_invoiceId")
+}
+
+model InvoiceItem {
+  id          String  @id @default(uuid()) @db.Uuid
+  invoiceId   String  @db.Uuid
+  feeTypeId   String  @db.Uuid
+  description String
+  amount      Decimal @db.Decimal(14, 2)
+  discount    Decimal @default(0) @db.Decimal(14, 2)
+  netAmount   Decimal @db.Decimal(14, 2)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@map("invoice_items")
+
+  // integrity relations
+  feeType FeeType @relation("InvoiceItem_feeTypeId", fields: [feeTypeId], references: [id], onDelete: Restrict)
+}
+
+model Payment {
+  id             String        @id @default(uuid()) @db.Uuid
+  institutionId  String        @db.Uuid
+  campusId       String        @db.Uuid
+  studentId      String        @db.Uuid
+  receiptNo      String        @unique
+  amount         Decimal       @db.Decimal(14, 2)
+  method         PaymentMethod
+  reference      String?
+  /// client-supplied key: replays return the original payment instead of double-posting
+  idempotencyKey String        @unique
+  gateway        String?
+  gatewayTxnId   String?       @unique
+  status         PaymentStatus @default(COMPLETED)
+  bankAccountId  String?       @db.Uuid
+  receivedAt     DateTime      @db.Timestamptz(6)
+  receivedById   String?       @db.Uuid
+  journalEntryId String?       @db.Uuid
+  reversedAt     DateTime?     @db.Timestamptz(6)
+  reversalReason String?
+  /// amount not allocated to any invoice = advance/credit balance
+  unallocated    Decimal       @default(0) @db.Decimal(14, 2)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(6)
+
+  student     Student             @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  allocations PaymentAllocation[]
+  refunds     Refund[]
+
+  @@index([campusId, receivedAt])
+  @@index([studentId])
+  @@map("payments")
+
+  // integrity relations
+  institution Institution @relation("Payment_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus @relation("Payment_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  bankAccount BankAccount? @relation("Payment_bankAccountId", fields: [bankAccountId], references: [id], onDelete: Restrict)
+  receivedBy User? @relation("Payment_receivedById", fields: [receivedById], references: [id], onDelete: SetNull)
+  journalEntry JournalEntry? @relation("Payment_journalEntryId", fields: [journalEntryId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  gatewayTransactionByPaymentId GatewayTransaction[] @relation("GatewayTransaction_paymentId")
+}
+
+model PaymentAllocation {
+  id        String  @id @default(uuid()) @db.Uuid
+  paymentId String  @db.Uuid
+  invoiceId String  @db.Uuid
+  amount    Decimal @db.Decimal(14, 2)
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@unique([paymentId, invoiceId])
+  @@map("payment_allocations")
+}
+
+model Refund {
+  id             String         @id @default(uuid()) @db.Uuid
+  institutionId  String         @db.Uuid
+  campusId       String         @db.Uuid
+  studentId      String         @db.Uuid
+  paymentId      String?        @db.Uuid
+  type           String         @default("FEE_REFUND")
+  amount         Decimal        @db.Decimal(14, 2)
+  reason         String
+  status         ApprovalStatus @default(PENDING)
+  approvedById   String?        @db.Uuid
+  paidAt         DateTime?      @db.Timestamptz(6)
+  journalEntryId String?        @db.Uuid
+  createdAt      DateTime       @default(now()) @db.Timestamptz(6)
+
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@map("refunds")
+
+  // integrity relations
+  institution Institution @relation("Refund_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus @relation("Refund_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  student Student @relation("Refund_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+  approvedBy User? @relation("Refund_approvedById", fields: [approvedById], references: [id], onDelete: SetNull)
+  journalEntry JournalEntry? @relation("Refund_journalEntryId", fields: [journalEntryId], references: [id], onDelete: Restrict)
+}
+
+model GatewayTransaction {
+  id            String   @id @default(uuid()) @db.Uuid
+  provider      String
+  invoiceId     String?  @db.Uuid
+  amount        Decimal  @db.Decimal(14, 2)
+  providerRef   String?
+  status        String   @default("INITIATED")
+  requestPayload  Json?
+  responsePayload Json?
+  signatureValid Boolean?
+  paymentId     String?  @db.Uuid
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  @@unique([provider, providerRef])
+  @@map("gateway_transactions")
+
+  // integrity relations
+  invoice Invoice? @relation("GatewayTransaction_invoiceId", fields: [invoiceId], references: [id], onDelete: Restrict)
+  payment Payment? @relation("GatewayTransaction_paymentId", fields: [paymentId], references: [id], onDelete: Restrict)
+}
+
+model Expense {
+  id              String         @id @default(uuid()) @db.Uuid
+  institutionId   String         @db.Uuid
+  campusId        String         @db.Uuid
+  expenseDate     DateTime       @db.Date
+  expenseAccountId String        @db.Uuid
+  amount          Decimal        @db.Decimal(14, 2)
+  payee           String
+  description     String?
+  method          PaymentMethod  @default(CASH)
+  bankAccountId   String?        @db.Uuid
+  reference       String?
+  status          ApprovalStatus @default(APPROVED)
+  journalEntryId  String?        @db.Uuid
+  createdById     String?        @db.Uuid
+  createdAt       DateTime       @default(now()) @db.Timestamptz(6)
+
+  @@index([campusId, expenseDate])
+  @@map("expenses")
+
+  // integrity relations
+  institution Institution @relation("Expense_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus @relation("Expense_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  expenseAccount ChartOfAccount @relation("Expense_expenseAccountId", fields: [expenseAccountId], references: [id], onDelete: Restrict)
+  bankAccount BankAccount? @relation("Expense_bankAccountId", fields: [bankAccountId], references: [id], onDelete: Restrict)
+  journalEntry JournalEntry? @relation("Expense_journalEntryId", fields: [journalEntryId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("Expense_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model OtherIncome {
+  id              String        @id @default(uuid()) @db.Uuid
+  institutionId   String        @db.Uuid
+  campusId        String        @db.Uuid
+  incomeDate      DateTime      @db.Date
+  incomeAccountId String        @db.Uuid
+  amount          Decimal       @db.Decimal(14, 2)
+  source          String
+  method          PaymentMethod @default(CASH)
+  bankAccountId   String?       @db.Uuid
+  journalEntryId  String?       @db.Uuid
+  createdById     String?       @db.Uuid
+  createdAt       DateTime      @default(now()) @db.Timestamptz(6)
+
+  @@map("other_income")
+
+  // integrity relations
+  institution Institution @relation("OtherIncome_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus @relation("OtherIncome_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  incomeAccount ChartOfAccount @relation("OtherIncome_incomeAccountId", fields: [incomeAccountId], references: [id], onDelete: Restrict)
+  bankAccount BankAccount? @relation("OtherIncome_bankAccountId", fields: [bankAccountId], references: [id], onDelete: Restrict)
+  journalEntry JournalEntry? @relation("OtherIncome_journalEntryId", fields: [journalEntryId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("OtherIncome_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+// ============================================================ WEBSITE / CMS
+model WebsiteSetting {
+  id             String   @id @default(uuid()) @db.Uuid
+  institutionId  String   @unique @db.Uuid
+  siteName       String
+  siteNameUr     String?
+  tagline        String?
+  taglineUr      String?
+  logoUrl        String?
+  faviconUrl     String?
+  primaryColor   String   @default("#0b2545")
+  secondaryColor String   @default("#ffffff")
+  accentColor    String   @default("#c9a227")
+  fontHeading    String   @default("Playfair Display")
+  fontBody       String   @default("Inter")
+  phone          String?
+  email          String?
+  address        String?
+  addressUr      String?
+  whatsapp       String?
+  mapEmbedUrl    String?
+  latitude       Decimal? @db.Decimal(9, 6)
+  longitude      Decimal? @db.Decimal(9, 6)
+  socialLinks    Json?
+  footerText     String?
+  footerTextUr   String?
+  /// statistics: { students:{mode:"auto"|"manual"|"hidden", value?}, teachers:..., ... }
+  statsConfig    Json?
+  admissionBanner Json?
+  prospectusUrl  String?
+  defaultSeo     Json?
+  updatedAt      DateTime @updatedAt @db.Timestamptz(6)
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@map("website_settings")
+}
+
+model Page {
+  id            String        @id @default(uuid()) @db.Uuid
+  institutionId String        @db.Uuid
+  slug          String
+  title         String
+  titleUr       String?
+  status        PublishStatus @default(DRAFT)
+  publishAt     DateTime?     @db.Timestamptz(6)
+  isSystem      Boolean       @default(false)
+  seoTitle      String?
+  seoDescription String?
+  ogImage       String?
+  version       Int           @default(1)
+  createdById   String?       @db.Uuid
+  updatedById   String?       @db.Uuid
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(6)
+
+  institution Institution    @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  sections    PageSection[]
+  revisions   PageRevision[]
+
+  @@unique([institutionId, slug])
+  @@map("pages")
+
+  // integrity relations
+  createdBy User? @relation("Page_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy User? @relation("Page_updatedById", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+model PageSection {
+  id        String   @id @default(uuid()) @db.Uuid
+  pageId    String   @db.Uuid
+  type      String
+  sortOrder Int
+  enabled   Boolean  @default(true)
+  content   Json
+  contentUr Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId, sortOrder])
+  @@map("page_sections")
+}
+
+model PageRevision {
+  id          String   @id @default(uuid()) @db.Uuid
+  pageId      String   @db.Uuid
+  version     Int
+  snapshot    Json
+  note        String?
+  createdById String?  @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, version])
+  @@map("page_revisions")
+
+  // integrity relations
+  createdBy User? @relation("PageRevision_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+/// Generic revision store for news, events, announcements etc.
+model ContentRevision {
+  id          String   @id @default(uuid()) @db.Uuid
+  entityType  String
+  entityId    String   @db.Uuid
+  snapshot    Json
+  createdById String?  @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([entityType, entityId])
+  @@map("content_revisions")
+
+  // integrity relations
+  createdBy User? @relation("ContentRevision_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model Menu {
+  id            String       @id @default(uuid()) @db.Uuid
+  institutionId String       @db.Uuid
+  location      MenuLocation
+  name          String
+
+  items MenuItem[]
+
+  @@unique([institutionId, location])
+  @@map("menus")
+
+  // integrity relations
+  institution Institution @relation("Menu_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model MenuItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  menuId    String   @db.Uuid
+  parentId  String?  @db.Uuid
+  label     String
+  labelUr   String?
+  url       String
+  sortOrder Int      @default(0)
+  openInNew Boolean  @default(false)
+  enabled   Boolean  @default(true)
+
+  menu     Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parent   MenuItem?  @relation("MenuTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children MenuItem[] @relation("MenuTree")
+
+  @@index([menuId, parentId, sortOrder])
+  @@map("menu_items")
+}
+
+model Slider {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  title         String
+  titleUr       String?
+  subtitle      String?
+  subtitleUr    String?
+  imageUrl      String
+  ctaLabel      String?
+  ctaUrl        String?
+  sortOrder     Int      @default(0)
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  @@index([institutionId, enabled, sortOrder])
+  @@map("sliders")
+
+  // integrity relations
+  institution Institution @relation("Slider_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model News {
+  id            String        @id @default(uuid()) @db.Uuid
+  institutionId String        @db.Uuid
+  slug          String
+  title         String
+  titleUr       String?
+  excerpt       String?
+  body          String
+  bodyUr        String?
+  coverUrl      String?
+  status        PublishStatus @default(DRAFT)
+  publishAt     DateTime?     @db.Timestamptz(6)
+  isFeatured    Boolean       @default(false)
+  createdById   String?       @db.Uuid
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(6)
+
+  @@unique([institutionId, slug])
+  @@index([institutionId, status, publishAt])
+  @@map("news")
+
+  // integrity relations
+  institution Institution @relation("News_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("News_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model Event {
+  id            String        @id @default(uuid()) @db.Uuid
+  institutionId String        @db.Uuid
+  campusId      String?       @db.Uuid
+  slug          String
+  title         String
+  titleUr       String?
+  description   String?
+  startsAt      DateTime      @db.Timestamptz(6)
+  endsAt        DateTime?     @db.Timestamptz(6)
+  venue         String?
+  coverUrl      String?
+  status        PublishStatus @default(DRAFT)
+  publishAt     DateTime?     @db.Timestamptz(6)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(6)
+
+  @@unique([institutionId, slug])
+  @@index([institutionId, startsAt])
+  @@map("events")
+
+  // integrity relations
+  institution Institution @relation("Event_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus? @relation("Event_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+}
+
+model Announcement {
+  id            String        @id @default(uuid()) @db.Uuid
+  institutionId String        @db.Uuid
+  campusId      String?       @db.Uuid
+  title         String
+  titleUr       String?
+  body          String?
+  link          String?
+  audience      String        @default("PUBLIC")
+  isTicker      Boolean       @default(false)
+  isEmergency   Boolean       @default(false)
+  priority      Int           @default(0)
+  status        PublishStatus @default(DRAFT)
+  startsAt      DateTime?     @db.Timestamptz(6)
+  endsAt        DateTime?     @db.Timestamptz(6)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(6)
+
+  @@index([institutionId, status, audience])
+  @@map("announcements")
+
+  // integrity relations
+  institution Institution @relation("Announcement_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus? @relation("Announcement_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+}
+
+model Gallery {
+  id            String        @id @default(uuid()) @db.Uuid
+  institutionId String        @db.Uuid
+  slug          String
+  title         String
+  titleUr       String?
+  type          GalleryType   @default(PHOTO)
+  coverUrl      String?
+  status        PublishStatus @default(PUBLISHED)
+  eventDate     DateTime?     @db.Date
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+
+  images GalleryImage[]
+
+  @@unique([institutionId, slug])
+  @@map("galleries")
+
+  // integrity relations
+  institution Institution @relation("Gallery_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model GalleryImage {
+  id        String  @id @default(uuid()) @db.Uuid
+  galleryId String  @db.Uuid
+  imageUrl  String?
+  videoUrl  String?
+  caption   String?
+  sortOrder Int     @default(0)
+
+  gallery Gallery @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  @@map("gallery_images")
+}
+
+model Testimonial {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  name          String
+  role          String?
+  quote         String
+  quoteUr       String?
+  photoUrl      String?
+  sortOrder     Int      @default(0)
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("testimonials")
+
+  // integrity relations
+  institution Institution @relation("Testimonial_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Achievement {
+  id            String        @id @default(uuid()) @db.Uuid
+  institutionId String        @db.Uuid
+  title         String
+  titleUr       String?
+  description   String?
+  achievedOn    DateTime?     @db.Date
+  imageUrl      String?
+  status        PublishStatus @default(PUBLISHED)
+  sortOrder     Int           @default(0)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+
+  @@map("achievements")
+
+  // integrity relations
+  institution Institution @relation("Achievement_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Faq {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  category      String   @default("General")
+  question      String
+  questionUr    String?
+  answer        String
+  answerUr      String?
+  sortOrder     Int      @default(0)
+  enabled       Boolean  @default(true)
+
+  @@map("faqs")
+
+  // integrity relations
+  institution Institution @relation("Faq_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Facility {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  slug          String
+  name          String
+  nameUr        String?
+  category      String   @default("GENERAL")
+  description   String?
+  descriptionUr String?
+  icon          String?
+  imageUrl      String?
+  sortOrder     Int      @default(0)
+  enabled       Boolean  @default(true)
+
+  @@unique([institutionId, slug])
+  @@map("facilities")
+
+  // integrity relations
+  institution Institution @relation("Facility_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Download {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  title         String
+  titleUr       String?
+  category      String   @default("General")
+  fileUrl       String
+  isProspectus  Boolean  @default(false)
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("downloads")
+
+  // integrity relations
+  institution Institution @relation("Download_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model CareerPost {
+  id            String        @id @default(uuid()) @db.Uuid
+  institutionId String        @db.Uuid
+  title         String
+  department    String?
+  description   String
+  closingDate   DateTime?     @db.Date
+  status        PublishStatus @default(DRAFT)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+
+  @@map("career_posts")
+
+  // integrity relations
+  institution Institution @relation("CareerPost_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model StudentSociety {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  name          String
+  description   String?
+  imageUrl      String?
+  enabled       Boolean  @default(true)
+
+  @@map("student_societies")
+
+  // integrity relations
+  institution Institution @relation("StudentSociety_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model MediaFile {
+  id            String          @id @default(uuid()) @db.Uuid
+  institutionId String          @db.Uuid
+  storageKey    String          @unique
+  originalName  String
+  mimeType      String
+  sizeBytes     Int
+  width         Int?
+  height        Int?
+  alt           String?
+  visibility    MediaVisibility @default(PUBLIC)
+  checksum      String
+  folder        String          @default("general")
+  uploadedById  String?         @db.Uuid
+  createdAt     DateTime        @default(now()) @db.Timestamptz(6)
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+
+  @@index([institutionId, folder])
+  @@map("media_files")
+
+  // integrity relations
+  uploadedBy User? @relation("MediaFile_uploadedById", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  // back-relations (integrity)
+  userByAvatarFileId User[] @relation("User_avatarFileId")
+  studentByPhotoFileId Student[] @relation("Student_photoFileId")
+  studentDocumentByFileId StudentDocument[] @relation("StudentDocument_fileId")
+  admissionDocumentByFileId AdmissionDocument[] @relation("AdmissionDocument_fileId")
+  employeeByPhotoFileId Employee[] @relation("Employee_photoFileId")
+  employmentContractByFileId EmploymentContract[] @relation("EmploymentContract_fileId")
+  learningResourceByFileId LearningResource[] @relation("LearningResource_fileId")
+  assignmentByAttachmentFileId Assignment[] @relation("Assignment_attachmentFileId")
+  submissionByFileId Submission[] @relation("Submission_fileId")
+  complaintCommentByFileId ComplaintComment[] @relation("ComplaintComment_fileId")
+  visitorByPhotoFileId Visitor[] @relation("Visitor_photoFileId")
+}
+
+model ContactInquiry {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  name          String
+  email         String?
+  phone         String?
+  subject       String
+  message       String
+  status        String   @default("NEW")
+  ipAddress     String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([institutionId, status])
+  @@map("contact_inquiries")
+
+  // integrity relations
+  institution Institution @relation("ContactInquiry_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model NewsletterSubscriber {
+  id            String    @id @default(uuid()) @db.Uuid
+  institutionId String    @db.Uuid
+  email         String
+  confirmedAt   DateTime? @db.Timestamptz(6)
+  unsubscribedAt DateTime? @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@unique([institutionId, email])
+  @@map("newsletter_subscribers")
+
+  // integrity relations
+  institution Institution @relation("NewsletterSubscriber_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model SeoSetting {
+  id            String  @id @default(uuid()) @db.Uuid
+  institutionId String  @db.Uuid
+  path          String
+  title         String?
+  description   String?
+  keywords      String?
+  ogImage       String?
+  noIndex       Boolean @default(false)
+
+  @@unique([institutionId, path])
+  @@map("seo_settings")
+
+  // integrity relations
+  institution Institution @relation("SeoSetting_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Translation {
+  id            String @id @default(uuid()) @db.Uuid
+  institutionId String @db.Uuid
+  namespace     String
+  key           String
+  locale        String
+  value         String
+
+  @@unique([institutionId, namespace, key, locale])
+  @@map("translations")
+
+  // integrity relations
+  institution Institution @relation("Translation_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+// ============================================================ LMS
+model LearningCourse {
+  id          String   @id @default(uuid()) @db.Uuid
+  sessionId   String   @db.Uuid
+  sectionId   String   @db.Uuid
+  subjectId   String   @db.Uuid
+  teacherId   String   @db.Uuid
+  title       String
+  description String?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  modules       LearningModule[]
+  assignments   Assignment[]
+  quizzes       Quiz[]
+  forumThreads  ForumThread[]
+  announcements CourseAnnouncement[]
+
+  @@unique([sessionId, sectionId, subjectId])
+  @@map("learning_courses")
+
+  // integrity relations
+  session AcademicSession @relation("LearningCourse_sessionId", fields: [sessionId], references: [id], onDelete: Restrict)
+  section Section @relation("LearningCourse_sectionId", fields: [sectionId], references: [id], onDelete: Restrict)
+  subject Subject @relation("LearningCourse_subjectId", fields: [subjectId], references: [id], onDelete: Restrict)
+  teacher Teacher @relation("LearningCourse_teacherId", fields: [teacherId], references: [id], onDelete: Restrict)
+}
+
+model LearningModule {
+  id        String   @id @default(uuid()) @db.Uuid
+  courseId  String   @db.Uuid
+  week      Int
+  title     String
+  sortOrder Int      @default(0)
+
+  course    LearningCourse     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  resources LearningResource[]
+
+  @@map("learning_modules")
+}
+
+model LearningResource {
+  id        String       @id @default(uuid()) @db.Uuid
+  moduleId  String       @db.Uuid
+  type      ResourceType
+  title     String
+  body      String?
+  url       String?
+  fileId    String?      @db.Uuid
+  createdAt DateTime     @default(now()) @db.Timestamptz(6)
+
+  module LearningModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@map("learning_resources")
+
+  // integrity relations
+  file MediaFile? @relation("LearningResource_fileId", fields: [fileId], references: [id], onDelete: SetNull)
+}
+
+model Assignment {
+  id                 String   @id @default(uuid()) @db.Uuid
+  courseId           String   @db.Uuid
+  title              String
+  instructions       String
+  dueAt              DateTime @db.Timestamptz(6)
+  maxMarks           Decimal  @db.Decimal(7, 2)
+  allowLate          Boolean  @default(false)
+  latePenaltyPercent Decimal  @default(0) @db.Decimal(5, 2)
+  lateCutoffAt       DateTime? @db.Timestamptz(6)
+  attachmentFileId   String?  @db.Uuid
+  isPublished        Boolean  @default(true)
+  createdAt          DateTime @default(now()) @db.Timestamptz(6)
+
+  course      LearningCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  submissions Submission[]
+
+  @@map("assignments")
+
+  // integrity relations
+  attachmentFile MediaFile? @relation("Assignment_attachmentFileId", fields: [attachmentFileId], references: [id], onDelete: SetNull)
+}
+
+model Submission {
+  id           String    @id @default(uuid()) @db.Uuid
+  assignmentId String    @db.Uuid
+  studentId    String    @db.Uuid
+  text         String?
+  fileId       String?   @db.Uuid
+  submittedAt  DateTime  @default(now()) @db.Timestamptz(6)
+  isLate       Boolean   @default(false)
+  rawMarks     Decimal?  @db.Decimal(7, 2)
+  finalMarks   Decimal?  @db.Decimal(7, 2)
+  feedback     String?
+  gradedById   String?   @db.Uuid
+  gradedAt     DateTime? @db.Timestamptz(6)
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, studentId])
+  @@map("submissions")
+
+  // integrity relations
+  student Student @relation("Submission_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+  file MediaFile? @relation("Submission_fileId", fields: [fileId], references: [id], onDelete: SetNull)
+  gradedBy User? @relation("Submission_gradedById", fields: [gradedById], references: [id], onDelete: SetNull)
+}
+
+model QuestionBank {
+  id        String   @id @default(uuid()) @db.Uuid
+  subjectId String   @db.Uuid
+  ownerId   String   @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  questions Question[]
+
+  @@map("question_banks")
+
+  // integrity relations
+  subject Subject @relation("QuestionBank_subjectId", fields: [subjectId], references: [id], onDelete: Restrict)
+  owner User @relation("QuestionBank_ownerId", fields: [ownerId], references: [id], onDelete: Restrict)
+}
+
+model Question {
+  id          String       @id @default(uuid()) @db.Uuid
+  bankId      String       @db.Uuid
+  type        QuestionType
+  text        String
+  marks       Decimal      @db.Decimal(5, 2)
+  explanation String?
+  /// for SHORT answers: accepted normalized answers (optional auto-grading)
+  acceptedAnswers String[]
+
+  bank    QuestionBank     @relation(fields: [bankId], references: [id], onDelete: Cascade)
+  options QuestionOption[]
+
+  @@map("questions")
+
+  // back-relations (integrity)
+  quizQuestionByQuestionId QuizQuestion[] @relation("QuizQuestion_questionId")
+  quizAnswerByQuestionId QuizAnswer[] @relation("QuizAnswer_questionId")
+}
+
+model QuestionOption {
+  id         String  @id @default(uuid()) @db.Uuid
+  questionId String  @db.Uuid
+  text       String
+  isCorrect  Boolean @default(false)
+  sortOrder  Int     @default(0)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@map("question_options")
+
+  // back-relations (integrity)
+  quizAnswerBySelectedOptionId QuizAnswer[] @relation("QuizAnswer_selectedOptionId")
+}
+
+model Quiz {
+  id               String   @id @default(uuid()) @db.Uuid
+  courseId         String   @db.Uuid
+  title            String
+  instructions     String?
+  timeLimitMinutes Int
+  maxAttempts      Int      @default(1)
+  opensAt          DateTime @db.Timestamptz(6)
+  closesAt         DateTime @db.Timestamptz(6)
+  randomize        Boolean  @default(true)
+  /// answers revealed only after this time (null = never automatically)
+  answersVisibleAt DateTime? @db.Timestamptz(6)
+  isPublished      Boolean  @default(false)
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+
+  course    LearningCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  questions QuizQuestion[]
+  attempts  QuizAttempt[]
+
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  quizId     String @db.Uuid
+  questionId String @db.Uuid
+  sortOrder  Int    @default(0)
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@id([quizId, questionId])
+  @@map("quiz_questions")
+
+  // integrity relations
+  question Question @relation("QuizQuestion_questionId", fields: [questionId], references: [id], onDelete: Restrict)
+}
+
+model QuizAttempt {
+  id            String            @id @default(uuid()) @db.Uuid
+  quizId        String            @db.Uuid
+  studentId     String            @db.Uuid
+  attemptNo     Int
+  questionOrder String[]
+  startedAt     DateTime          @default(now()) @db.Timestamptz(6)
+  expiresAt     DateTime          @db.Timestamptz(6)
+  submittedAt   DateTime?         @db.Timestamptz(6)
+  score         Decimal?          @db.Decimal(7, 2)
+  maxScore      Decimal?          @db.Decimal(7, 2)
+  status        QuizAttemptStatus @default(IN_PROGRESS)
+
+  quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers QuizAnswer[]
+
+  @@unique([quizId, studentId, attemptNo])
+  @@map("quiz_attempts")
+
+  // integrity relations
+  student Student @relation("QuizAttempt_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+}
+
+model QuizAnswer {
+  id               String   @id @default(uuid()) @db.Uuid
+  attemptId        String   @db.Uuid
+  questionId       String   @db.Uuid
+  selectedOptionId String?  @db.Uuid
+  text             String?
+  isCorrect        Boolean?
+  awardedMarks     Decimal? @db.Decimal(5, 2)
+
+  attempt QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@map("quiz_answers")
+
+  // integrity relations
+  question Question @relation("QuizAnswer_questionId", fields: [questionId], references: [id], onDelete: Restrict)
+  selectedOption QuestionOption? @relation("QuizAnswer_selectedOptionId", fields: [selectedOptionId], references: [id], onDelete: Restrict)
+}
+
+model ForumThread {
+  id        String   @id @default(uuid()) @db.Uuid
+  courseId  String   @db.Uuid
+  authorId  String   @db.Uuid
+  title     String
+  body      String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  course LearningCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  posts  ForumPost[]
+
+  @@map("forum_threads")
+
+  // integrity relations
+  author User @relation("ForumThread_authorId", fields: [authorId], references: [id], onDelete: Restrict)
+}
+
+model ForumPost {
+  id        String   @id @default(uuid()) @db.Uuid
+  threadId  String   @db.Uuid
+  authorId  String   @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  thread ForumThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@map("forum_posts")
+
+  // integrity relations
+  author User @relation("ForumPost_authorId", fields: [authorId], references: [id], onDelete: Restrict)
+}
+
+model CourseAnnouncement {
+  id        String   @id @default(uuid()) @db.Uuid
+  courseId  String   @db.Uuid
+  title     String
+  body      String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  course LearningCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@map("course_announcements")
+}
+
+// ============================================================ LIBRARY
+model Author {
+  id            String @id @default(uuid()) @db.Uuid
+  institutionId String @db.Uuid
+  name          String
+
+  books BookAuthor[]
+
+  @@unique([institutionId, name])
+  @@map("authors")
+
+  // integrity relations
+  institution Institution @relation("Author_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Publisher {
+  id            String @id @default(uuid()) @db.Uuid
+  institutionId String @db.Uuid
+  name          String
+
+  books Book[]
+
+  @@unique([institutionId, name])
+  @@map("publishers")
+
+  // integrity relations
+  institution Institution @relation("Publisher_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model BookCategory {
+  id            String @id @default(uuid()) @db.Uuid
+  institutionId String @db.Uuid
+  name          String
+
+  books Book[]
+
+  @@unique([institutionId, name])
+  @@map("book_categories")
+
+  // integrity relations
+  institution Institution @relation("BookCategory_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Book {
+  id             String   @id @default(uuid()) @db.Uuid
+  institutionId  String   @db.Uuid
+  isbn           String?
+  title          String
+  subtitle       String?
+  edition        String?
+  publishYear    Int?
+  language       String   @default("English")
+  categoryId     String?  @db.Uuid
+  publisherId    String?  @db.Uuid
+  digitalUrl     String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(6)
+
+  category     BookCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  publisher    Publisher?    @relation(fields: [publisherId], references: [id], onDelete: SetNull)
+  authors      BookAuthor[]
+  copies       BookCopy[]
+  reservations Reservation[]
+
+  @@index([institutionId, title])
+  @@index([isbn])
+  @@map("books")
+
+  // integrity relations
+  institution Institution @relation("Book_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model BookAuthor {
+  bookId   String @db.Uuid
+  authorId String @db.Uuid
+
+  book   Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  author Author @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, authorId])
+  @@map("book_authors")
+}
+
+model BookCopy {
+  id          String     @id @default(uuid()) @db.Uuid
+  bookId      String     @db.Uuid
+  campusId    String     @db.Uuid
+  accessionNo String
+  barcode     String
+  shelf       String?
+  status      CopyStatus @default(AVAILABLE)
+  price       Decimal?   @db.Decimal(14, 2)
+  acquiredOn  DateTime?  @db.Date
+  createdAt   DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(6)
+
+  book   Book        @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  issues BookIssue[]
+
+  @@unique([campusId, accessionNo])
+  @@unique([barcode])
+  @@map("book_copies")
+
+  // integrity relations
+  campus Campus @relation("BookCopy_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+}
+
+model LibraryMember {
+  id         String   @id @default(uuid()) @db.Uuid
+  campusId   String   @db.Uuid
+  cardNo     String   @unique
+  studentId  String?  @unique @db.Uuid
+  employeeId String?  @unique @db.Uuid
+  maxBooks   Int      @default(3)
+  loanDays   Int      @default(14)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  issues       BookIssue[]
+  reservations Reservation[]
+
+  @@map("library_members")
+
+  // integrity relations
+  campus Campus @relation("LibraryMember_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+
+  // integrity relations
+  student Student? @relation("LibraryMember_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+  employee Employee? @relation("LibraryMember_employeeId", fields: [employeeId], references: [id], onDelete: Restrict)
+}
+
+model BookIssue {
+  id          String      @id @default(uuid()) @db.Uuid
+  copyId      String      @db.Uuid
+  memberId    String      @db.Uuid
+  issuedAt    DateTime    @default(now()) @db.Timestamptz(6)
+  dueDate     DateTime    @db.Date
+  returnedAt  DateTime?   @db.Timestamptz(6)
+  renewCount  Int         @default(0)
+  status      IssueStatus @default(ISSUED)
+  issuedById  String?     @db.Uuid
+
+  copy   BookCopy      @relation(fields: [copyId], references: [id], onDelete: Restrict)
+  member LibraryMember @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  fines  LibraryFine[]
+
+  @@index([memberId, status])
+  @@map("book_issues")
+
+  // integrity relations
+  issuedBy User? @relation("BookIssue_issuedById", fields: [issuedById], references: [id], onDelete: SetNull)
+}
+
+model Reservation {
+  id        String   @id @default(uuid()) @db.Uuid
+  bookId    String   @db.Uuid
+  memberId  String   @db.Uuid
+  status    String   @default("WAITING")
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  book   Book          @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  member LibraryMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@map("reservations")
+}
+
+model LibraryFine {
+  id        String     @id @default(uuid()) @db.Uuid
+  issueId   String     @db.Uuid
+  reason    String
+  amount    Decimal    @db.Decimal(14, 2)
+  status    FineStatus @default(UNPAID)
+  invoiceId String?    @db.Uuid
+  createdAt DateTime   @default(now()) @db.Timestamptz(6)
+
+  issue BookIssue @relation(fields: [issueId], references: [id], onDelete: Restrict)
+
+  @@map("library_fines")
+
+  // integrity relations
+  invoice Invoice? @relation("LibraryFine_invoiceId", fields: [invoiceId], references: [id], onDelete: Restrict)
+}
+
+// ============================================================ TRANSPORT
+model Vehicle {
+  id              String    @id @default(uuid()) @db.Uuid
+  campusId        String    @db.Uuid
+  registrationNo  String    @unique
+  type            String    @default("BUS")
+  make            String?
+  model           String?
+  capacity        Int
+  insuranceExpiry DateTime? @db.Date
+  fitnessExpiry   DateTime? @db.Date
+  routePermitExpiry DateTime? @db.Date
+  gpsDeviceId     String?
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(6)
+
+  routes      Route[]
+  maintenance VehicleMaintenance[]
+
+  @@map("vehicles")
+
+  // integrity relations
+  campus Campus @relation("Vehicle_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  fuelLogByVehicleId FuelLog[] @relation("FuelLog_vehicleId")
+}
+
+model Driver {
+  id            String    @id @default(uuid()) @db.Uuid
+  campusId      String    @db.Uuid
+  employeeId    String?   @db.Uuid
+  fullName      String
+  phone         String
+  licenseNo     String    @unique
+  licenseExpiry DateTime  @db.Date
+  cnicEnc       String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
+
+  routes Route[]
+
+  @@map("drivers")
+
+  // integrity relations
+  campus Campus @relation("Driver_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  employee Employee? @relation("Driver_employeeId", fields: [employeeId], references: [id], onDelete: Restrict)
+}
+
+model Route {
+  id         String   @id @default(uuid()) @db.Uuid
+  campusId   String   @db.Uuid
+  name       String
+  vehicleId  String?  @db.Uuid
+  driverId   String?  @db.Uuid
+  monthlyFee Decimal  @db.Decimal(14, 2)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  vehicle     Vehicle?              @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  driver      Driver?               @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  stops       RouteStop[]
+  allocations TransportAllocation[]
+
+  @@unique([campusId, name])
+  @@map("routes")
+
+  // integrity relations
+  campus Campus @relation("Route_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+}
+
+model RouteStop {
+  id         String   @id @default(uuid()) @db.Uuid
+  routeId    String   @db.Uuid
+  name       String
+  sortOrder  Int
+  pickupTime String?
+  dropTime   String?
+  feeOverride Decimal? @db.Decimal(14, 2)
+
+  route Route @relation(fields: [routeId], references: [id], onDelete: Cascade)
+
+  @@unique([routeId, sortOrder])
+  @@map("route_stops")
+
+  // back-relations (integrity)
+  transportAllocationByStopId TransportAllocation[] @relation("TransportAllocation_stopId")
+}
+
+model TransportAllocation {
+  id         String           @id @default(uuid()) @db.Uuid
+  routeId    String           @db.Uuid
+  stopId     String?          @db.Uuid
+  studentId  String?          @db.Uuid
+  employeeId String?          @db.Uuid
+  startDate  DateTime         @db.Date
+  endDate    DateTime?        @db.Date
+  status     AllocationStatus @default(ACTIVE)
+  createdAt  DateTime         @default(now()) @db.Timestamptz(6)
+
+  route Route @relation(fields: [routeId], references: [id], onDelete: Restrict)
+
+  @@index([routeId, status])
+  @@map("transport_allocations")
+
+  // integrity relations
+  stop RouteStop? @relation("TransportAllocation_stopId", fields: [stopId], references: [id], onDelete: Restrict)
+  student Student? @relation("TransportAllocation_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+  employee Employee? @relation("TransportAllocation_employeeId", fields: [employeeId], references: [id], onDelete: Restrict)
+}
+
+model VehicleMaintenance {
+  id          String   @id @default(uuid()) @db.Uuid
+  vehicleId   String   @db.Uuid
+  date        DateTime @db.Date
+  type        String
+  description String?
+  cost        Decimal  @db.Decimal(14, 2)
+  odometer    Int?
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@map("vehicle_maintenance")
+}
+
+model FuelLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  vehicleId String   @db.Uuid
+  date      DateTime @db.Date
+  litres    Decimal  @db.Decimal(8, 2)
+  cost      Decimal  @db.Decimal(14, 2)
+  odometer  Int?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("fuel_logs")
+
+  // integrity relations
+  vehicle Vehicle @relation("FuelLog_vehicleId", fields: [vehicleId], references: [id], onDelete: Restrict)
+}
+
+// ============================================================ HOSTEL
+model Hostel {
+  id        String        @id @default(uuid()) @db.Uuid
+  campusId  String        @db.Uuid
+  name      String
+  gender    SectionGender
+  wardenId  String?       @db.Uuid
+  monthlyFee Decimal      @default(0) @db.Decimal(14, 2)
+  messFee   Decimal       @default(0) @db.Decimal(14, 2)
+  createdAt DateTime      @default(now()) @db.Timestamptz(6)
+
+  rooms HostelRoom[]
+
+  @@unique([campusId, name])
+  @@map("hostels")
+
+  // integrity relations
+  campus Campus @relation("Hostel_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  warden Employee? @relation("Hostel_wardenId", fields: [wardenId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  hostelVisitorByHostelId HostelVisitor[] @relation("HostelVisitor_hostelId")
+}
+
+model HostelRoom {
+  id       String @id @default(uuid()) @db.Uuid
+  hostelId String @db.Uuid
+  block    String
+  floor    Int
+  roomNo   String
+  capacity Int
+  roomType String @default("SHARED")
+
+  hostel Hostel      @relation(fields: [hostelId], references: [id], onDelete: Cascade)
+  beds   HostelBed[]
+
+  @@unique([hostelId, block, roomNo])
+  @@map("hostel_rooms")
+}
+
+model HostelBed {
+  id     String  @id @default(uuid()) @db.Uuid
+  roomId String  @db.Uuid
+  bedNo  String
+  isActive Boolean @default(true)
+
+  room        HostelRoom        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  allocations HostelAllocation[]
+
+  @@unique([roomId, bedNo])
+  @@map("hostel_beds")
+}
+
+model HostelAllocation {
+  id        String           @id @default(uuid()) @db.Uuid
+  bedId     String           @db.Uuid
+  studentId String           @db.Uuid
+  startDate DateTime         @db.Date
+  endDate   DateTime?        @db.Date
+  status    AllocationStatus @default(ACTIVE)
+  clearedAt DateTime?        @db.Timestamptz(6)
+  createdAt DateTime         @default(now()) @db.Timestamptz(6)
+
+  bed HostelBed @relation(fields: [bedId], references: [id], onDelete: Restrict)
+
+  @@index([studentId])
+  @@map("hostel_allocations")
+
+  // integrity relations
+  student Student @relation("HostelAllocation_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+}
+
+model HostelVisitor {
+  id         String    @id @default(uuid()) @db.Uuid
+  hostelId   String    @db.Uuid
+  studentId  String    @db.Uuid
+  visitorName String
+  relation   String
+  cnicEnc    String?
+  checkIn    DateTime  @default(now()) @db.Timestamptz(6)
+  checkOut   DateTime? @db.Timestamptz(6)
+
+  @@map("hostel_visitors")
+
+  // integrity relations
+  hostel Hostel @relation("HostelVisitor_hostelId", fields: [hostelId], references: [id], onDelete: Restrict)
+  student Student @relation("HostelVisitor_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+}
+
+model HostelLeave {
+  id        String         @id @default(uuid()) @db.Uuid
+  studentId String         @db.Uuid
+  fromDate  DateTime       @db.Timestamptz(6)
+  toDate    DateTime       @db.Timestamptz(6)
+  reason    String
+  status    ApprovalStatus @default(PENDING)
+  createdAt DateTime       @default(now()) @db.Timestamptz(6)
+
+  @@map("hostel_leaves")
+
+  // integrity relations
+  student Student @relation("HostelLeave_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+}
+
+// ============================================================ INVENTORY
+model Supplier {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  name          String
+  contactPerson String?
+  phone         String?
+  email         String?
+  address       String?
+  ntn           String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  purchaseOrders PurchaseOrder[]
+
+  @@unique([institutionId, name])
+  @@map("suppliers")
+
+  // integrity relations
+  institution Institution @relation("Supplier_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model InventoryItem {
+  id            String   @id @default(uuid()) @db.Uuid
+  campusId      String   @db.Uuid
+  sku           String
+  name          String
+  category      String
+  unit          String   @default("pcs")
+  isAsset       Boolean  @default(false)
+  reorderLevel  Decimal  @default(0) @db.Decimal(12, 2)
+  quantityOnHand Decimal @default(0) @db.Decimal(12, 2)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  transactions InventoryTransaction[]
+  assets       Asset[]
+
+  @@unique([campusId, sku])
+  @@map("inventory_items")
+
+  // integrity relations
+  campus Campus @relation("InventoryItem_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  purchaseOrderItemByItemId PurchaseOrderItem[] @relation("PurchaseOrderItem_itemId")
+}
+
+model InventoryTransaction {
+  id          String           @id @default(uuid()) @db.Uuid
+  itemId      String           @db.Uuid
+  type        InventoryTxnType
+  quantity    Decimal          @db.Decimal(12, 2)
+  unitCost    Decimal?         @db.Decimal(14, 2)
+  balanceAfter Decimal         @db.Decimal(12, 2)
+  reference   String?
+  purchaseOrderId String?      @db.Uuid
+  issuedTo    String?
+  notes       String?
+  createdById String?          @db.Uuid
+  createdAt   DateTime         @default(now()) @db.Timestamptz(6)
+
+  item InventoryItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@index([itemId, createdAt])
+  @@map("inventory_transactions")
+
+  // integrity relations
+  purchaseOrder PurchaseOrder? @relation("InventoryTransaction_purchaseOrderId", fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("InventoryTransaction_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model PurchaseRequest {
+  id           String         @id @default(uuid()) @db.Uuid
+  campusId     String         @db.Uuid
+  title        String
+  items        Json
+  justification String?
+  status       PurchaseStatus @default(SUBMITTED)
+  requestedById String        @db.Uuid
+  approvedById String?        @db.Uuid
+  createdAt    DateTime       @default(now()) @db.Timestamptz(6)
+
+  @@map("purchase_requests")
+
+  // integrity relations
+  campus Campus @relation("PurchaseRequest_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  requestedBy User @relation("PurchaseRequest_requestedById", fields: [requestedById], references: [id], onDelete: Restrict)
+  approvedBy User? @relation("PurchaseRequest_approvedById", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  // back-relations (integrity)
+  purchaseOrderByRequestId PurchaseOrder[] @relation("PurchaseOrder_requestId")
+}
+
+model PurchaseOrder {
+  id          String         @id @default(uuid()) @db.Uuid
+  campusId    String         @db.Uuid
+  poNo        String         @unique
+  supplierId  String         @db.Uuid
+  requestId   String?        @db.Uuid
+  status      PurchaseStatus @default(DRAFT)
+  orderDate   DateTime       @db.Date
+  total       Decimal        @default(0) @db.Decimal(14, 2)
+  approvedById String?       @db.Uuid
+  createdAt   DateTime       @default(now()) @db.Timestamptz(6)
+
+  supplier Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  items    PurchaseOrderItem[]
+
+  @@map("purchase_orders")
+
+  // integrity relations
+  campus Campus @relation("PurchaseOrder_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  request PurchaseRequest? @relation("PurchaseOrder_requestId", fields: [requestId], references: [id], onDelete: Restrict)
+  approvedBy User? @relation("PurchaseOrder_approvedById", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  // back-relations (integrity)
+  inventoryTransactionByPurchaseOrderId InventoryTransaction[] @relation("InventoryTransaction_purchaseOrderId")
+}
+
+model PurchaseOrderItem {
+  id              String  @id @default(uuid()) @db.Uuid
+  purchaseOrderId String  @db.Uuid
+  itemId          String  @db.Uuid
+  quantity        Decimal @db.Decimal(12, 2)
+  unitCost        Decimal @db.Decimal(14, 2)
+  receivedQty     Decimal @default(0) @db.Decimal(12, 2)
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  @@map("purchase_order_items")
+
+  // integrity relations
+  item InventoryItem @relation("PurchaseOrderItem_itemId", fields: [itemId], references: [id], onDelete: Restrict)
+}
+
+model Asset {
+  id           String    @id @default(uuid()) @db.Uuid
+  itemId       String    @db.Uuid
+  tagNo        String    @unique
+  serialNo     String?
+  location     String?
+  assignedTo   String?
+  status       String    @default("IN_USE")
+  purchaseDate DateTime? @db.Date
+  cost         Decimal?  @db.Decimal(14, 2)
+  disposedAt   DateTime? @db.Date
+  notes        String?
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+
+  item InventoryItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@map("assets")
+
+  // back-relations (integrity)
+  assetMaintenanceByAssetId AssetMaintenance[] @relation("AssetMaintenance_assetId")
+}
+
+model AssetMaintenance {
+  id          String   @id @default(uuid()) @db.Uuid
+  assetId     String   @db.Uuid
+  date        DateTime @db.Date
+  description String
+  cost        Decimal  @default(0) @db.Decimal(14, 2)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("asset_maintenance")
+
+  // integrity relations
+  asset Asset @relation("AssetMaintenance_assetId", fields: [assetId], references: [id], onDelete: Restrict)
+}
+
+// ============================================================ COMMUNICATION
+model NotificationTemplate {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  code          String
+  channel       Channel
+  locale        String   @default("en")
+  subject       String?
+  body          String
+  isActive      Boolean  @default(true)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  @@unique([institutionId, code, channel, locale])
+  @@map("notification_templates")
+
+  // integrity relations
+  institution Institution @relation("NotificationTemplate_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  title     String
+  body      String
+  link      String?
+  category  String    @default("GENERAL")
+  readAt    DateTime? @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id        String  @id @default(uuid()) @db.Uuid
+  userId    String  @db.Uuid
+  category  String
+  channel   Channel
+  enabled   Boolean @default(true)
+
+  @@unique([userId, category, channel])
+  @@map("notification_preferences")
+
+  // integrity relations
+  user User @relation("NotificationPreference_userId", fields: [userId], references: [id], onDelete: Restrict)
+}
+
+model MessageBatch {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  title         String
+  channel       Channel
+  audience      Json
+  total         Int      @default(0)
+  createdById   String?  @db.Uuid
+  scheduledAt   DateTime? @db.Timestamptz(6)
+  createdAt     DateTime @default(now()) @db.Timestamptz(6)
+
+  messages Message[]
+
+  @@map("message_batches")
+
+  // integrity relations
+  institution Institution @relation("MessageBatch_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  createdBy User? @relation("MessageBatch_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+/// Outbound message queue (email/SMS/WhatsApp/push). Processed by the worker.
+model Message {
+  id            String        @id @default(uuid()) @db.Uuid
+  institutionId String        @db.Uuid
+  batchId       String?       @db.Uuid
+  channel       Channel
+  recipient     String
+  userId        String?       @db.Uuid
+  subject       String?
+  body          String
+  templateCode  String?
+  status        MessageStatus @default(QUEUED)
+  attempts      Int           @default(0)
+  maxAttempts   Int           @default(3)
+  lastError     String?
+  providerRef   String?
+  scheduledAt   DateTime      @default(now()) @db.Timestamptz(6)
+  sentAt        DateTime?     @db.Timestamptz(6)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(6)
+
+  batch MessageBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@index([status, scheduledAt])
+  @@map("messages")
+
+  // integrity relations
+  institution Institution @relation("Message_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  user User? @relation("Message_userId", fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model ParentTeacherMeeting {
+  id         String         @id @default(uuid()) @db.Uuid
+  studentId  String         @db.Uuid
+  guardianId String         @db.Uuid
+  teacherId  String         @db.Uuid
+  scheduledAt DateTime      @db.Timestamptz(6)
+  agenda     String?
+  status     ApprovalStatus @default(PENDING)
+  notes      String?
+  createdAt  DateTime       @default(now()) @db.Timestamptz(6)
+
+  @@map("parent_teacher_meetings")
+
+  // integrity relations
+  student Student @relation("ParentTeacherMeeting_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+  guardian Guardian @relation("ParentTeacherMeeting_guardianId", fields: [guardianId], references: [id], onDelete: Restrict)
+  teacher Teacher @relation("ParentTeacherMeeting_teacherId", fields: [teacherId], references: [id], onDelete: Restrict)
+}
+
+// ============================================================ FRONT DESK / COMPLAINTS
+model Complaint {
+  id             String          @id @default(uuid()) @db.Uuid
+  institutionId  String          @db.Uuid
+  campusId       String          @db.Uuid
+  ticketNo       String          @unique
+  category       String
+  priority       Priority        @default(MEDIUM)
+  status         ComplaintStatus @default(OPEN)
+  subject        String
+  description    String
+  isAnonymous    Boolean         @default(false)
+  submittedById  String?         @db.Uuid
+  departmentId   String?         @db.Uuid
+  assignedToId   String?         @db.Uuid
+  escalationLevel Int            @default(0)
+  resolution     String?
+  feedbackRating Int?
+  resolvedAt     DateTime?       @db.Timestamptz(6)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(6)
+
+  comments ComplaintComment[]
+
+  @@index([campusId, status])
+  @@map("complaints")
+
+  // integrity relations
+  institution Institution @relation("Complaint_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  campus Campus @relation("Complaint_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  submittedBy User? @relation("Complaint_submittedById", fields: [submittedById], references: [id], onDelete: SetNull)
+  department Department? @relation("Complaint_departmentId", fields: [departmentId], references: [id], onDelete: Restrict)
+  assignedTo User? @relation("Complaint_assignedToId", fields: [assignedToId], references: [id], onDelete: SetNull)
+}
+
+model ComplaintComment {
+  id          String   @id @default(uuid()) @db.Uuid
+  complaintId String   @db.Uuid
+  authorId    String   @db.Uuid
+  body        String
+  isInternal  Boolean  @default(false)
+  fileId      String?  @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@map("complaint_comments")
+
+  // integrity relations
+  author User @relation("ComplaintComment_authorId", fields: [authorId], references: [id], onDelete: Restrict)
+  file MediaFile? @relation("ComplaintComment_fileId", fields: [fileId], references: [id], onDelete: SetNull)
+}
+
+model Visitor {
+  id           String    @id @default(uuid()) @db.Uuid
+  campusId     String    @db.Uuid
+  passNo       String    @unique
+  fullName     String
+  phone        String?
+  cnicEnc      String?
+  purpose      String
+  personToMeet String?
+  photoFileId  String?   @db.Uuid
+  checkIn      DateTime  @default(now()) @db.Timestamptz(6)
+  checkOut     DateTime? @db.Timestamptz(6)
+  createdById  String?   @db.Uuid
+
+  @@index([campusId, checkIn])
+  @@map("visitors")
+
+  // integrity relations
+  campus Campus @relation("Visitor_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+  photoFile MediaFile? @relation("Visitor_photoFileId", fields: [photoFileId], references: [id], onDelete: SetNull)
+  createdBy User? @relation("Visitor_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model Inquiry {
+  id          String    @id @default(uuid()) @db.Uuid
+  campusId    String    @db.Uuid
+  type        String    @default("ADMISSION")
+  name        String
+  phone       String
+  email       String?
+  details     String?
+  source      String    @default("WALK_IN")
+  status      String    @default("OPEN")
+  followUpAt  DateTime? @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([campusId, followUpAt])
+  @@map("inquiries")
+
+  // integrity relations
+  campus Campus @relation("Inquiry_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+}
+
+model CallLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  campusId  String   @db.Uuid
+  direction String
+  name      String
+  phone     String
+  purpose   String?
+  notes     String?
+  callAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("call_logs")
+
+  // integrity relations
+  campus Campus @relation("CallLog_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+}
+
+model PostalRecord {
+  id         String   @id @default(uuid()) @db.Uuid
+  campusId   String   @db.Uuid
+  direction  String
+  referenceNo String?
+  party      String
+  courier    String?
+  date       DateTime @db.Date
+  notes      String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("postal_records")
+
+  // integrity relations
+  campus Campus @relation("PostalRecord_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+}
+
+model Appointment {
+  id          String         @id @default(uuid()) @db.Uuid
+  campusId    String         @db.Uuid
+  visitorName String
+  phone       String?
+  withPerson  String
+  scheduledAt DateTime       @db.Timestamptz(6)
+  purpose     String?
+  status      ApprovalStatus @default(PENDING)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(6)
+
+  @@map("appointments")
+
+  // integrity relations
+  campus Campus @relation("Appointment_campusId", fields: [campusId], references: [id], onDelete: Restrict)
+}
+
+// ============================================================ CERTIFICATES
+model DocumentTemplate {
+  id            String   @id @default(uuid()) @db.Uuid
+  institutionId String   @db.Uuid
+  type          String
+  name          String
+  /// HTML body with {{placeholders}}
+  body          String
+  pageSize      String   @default("A4")
+  orientation   String   @default("portrait")
+  isActive      Boolean  @default(true)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  certificates Certificate[]
+
+  @@unique([institutionId, type, name])
+  @@map("document_templates")
+
+  // integrity relations
+  institution Institution @relation("DocumentTemplate_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+}
+
+model Certificate {
+  id               String            @id @default(uuid()) @db.Uuid
+  institutionId    String            @db.Uuid
+  templateId       String?           @db.Uuid
+  type             String
+  certificateNo    String            @unique
+  verificationCode String            @unique
+  studentId        String?           @db.Uuid
+  employeeId       String?           @db.Uuid
+  /// minimal public fields shown on the verification page
+  publicData       Json
+  data             Json
+  status           CertificateStatus @default(ISSUED)
+  issuedAt         DateTime          @default(now()) @db.Timestamptz(6)
+  issuedById       String?           @db.Uuid
+  revokedAt        DateTime?         @db.Timestamptz(6)
+  revokeReason     String?
+  reissueOfId      String?           @db.Uuid
+
+  template DocumentTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@map("certificates")
+
+  // integrity relations
+  institution Institution @relation("Certificate_institutionId", fields: [institutionId], references: [id], onDelete: Restrict)
+  student Student? @relation("Certificate_studentId", fields: [studentId], references: [id], onDelete: Restrict)
+  employee Employee? @relation("Certificate_employeeId", fields: [employeeId], references: [id], onDelete: Restrict)
+  issuedBy User? @relation("Certificate_issuedById", fields: [issuedById], references: [id], onDelete: SetNull)
+  reissueOf Certificate? @relation("Certificate_reissueOfId", fields: [reissueOfId], references: [id], onDelete: Restrict)
+
+  // back-relations (integrity)
+  certificateByReissueOfId Certificate[] @relation("Certificate_reissueOfId")
+}
+
+// ============================================================ BACKUPS
+model BackupRecord {
+  id          String       @id @default(uuid()) @db.Uuid
+  fileName    String
+  sizeBytes   BigInt?
+  checksum    String?
+  encrypted   Boolean      @default(true)
+  trigger     String       @default("MANUAL")
+  status      BackupStatus @default(RUNNING)
+  error       String?
+  startedAt   DateTime     @default(now()) @db.Timestamptz(6)
+  finishedAt  DateTime?    @db.Timestamptz(6)
+  verifiedAt  DateTime?    @db.Timestamptz(6)
+  createdById String?      @db.Uuid
+
+  @@map("backup_records")
+
+  // integrity relations
+  createdBy User? @relation("BackupRecord_createdById", fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+/// Browser push subscription (Web Push / VAPID) for one device of a user. Removed when the push service reports it expired.
+model PushSubscription {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+  lastUsedAt DateTime? @db.Timestamptz(6)
+
+  user User @relation("PushSubscription_userId", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
